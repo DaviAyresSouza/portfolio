@@ -583,5 +583,159 @@ window.PORTFOLIO_SELECTED_PROJECTS = [
         "poster": "assets/trabalhos/guirlanda-evento-poster.webp"
       }
     ]
+  },
+  {
+    "id": "selecionado-mil-itens-utilidades",
+    "title": "Mil Itens — utilidades e ofertas",
+    "category": "Vídeos",
+    "year": 2026,
+    "description": "Vídeo promocional com demonstração de produtos e utilidades da loja.",
+    "media": [
+      {
+        "type": "video/mp4",
+        "data": "assets/trabalhos/mil-itens-utilidades.mp4",
+        "poster": "assets/trabalhos/mil-itens-utilidades-poster.webp"
+      }
+    ]
+  },
+  {
+    "id": "selecionado-feijoada-casa-criancas",
+    "title": "Casa das Crianças — Feijoada 2026",
+    "category": "Vídeos",
+    "year": 2026,
+    "description": "Vídeo oficial com registros da feijoada e das atividades do evento.",
+    "media": [
+      {
+        "type": "video/mp4",
+        "data": "assets/trabalhos/feijoada-casa-criancas.mp4",
+        "poster": "assets/trabalhos/feijoada-casa-criancas-poster.webp"
+      }
+    ]
+  },
+  {
+    "id": "selecionado-bow-gta",
+    "title": "Bow Studio — campanha em estilo GTA",
+    "category": "Vídeos",
+    "year": 2026,
+    "description": "Vídeo de campanha da Bow Studio, com narrativa visual inspirada em GTA.",
+    "media": [
+      {
+        "type": "video/mp4",
+        "data": "assets/trabalhos/bow-gta.mp4",
+        "poster": "assets/trabalhos/bow-gta-poster.webp"
+      }
+    ]
+  },
+  {
+    "id": "selecionado-flash-anuncio",
+    "title": "Flash Pizzaria — anúncio para tráfego pago",
+    "category": "Vídeos",
+    "year": 2026,
+    "description": "Vídeo promocional com cenas de preparo e apresentação das pizzas.",
+    "media": [
+      {
+        "type": "video/mp4",
+        "data": "assets/trabalhos/flash-anuncio.mp4",
+        "poster": "assets/trabalhos/flash-anuncio-poster.webp"
+      }
+    ]
+  },
+  {
+    "id": "selecionado-watertech-video-tecnico",
+    "title": "WaterTech — vídeo técnico",
+    "category": "Vídeos",
+    "year": 2026,
+    "description": "Vídeo técnico com registros de campo e imagens do tratamento de efluentes.",
+    "media": [
+      {
+        "type": "video/mp4",
+        "data": "assets/trabalhos/watertech-video-tecnico.mp4",
+        "poster": "assets/trabalhos/watertech-video-tecnico-poster.webp"
+      }
+    ]
+  },
+  {
+    "id": "selecionado-camisa-brasil-escura",
+    "title": "Camisas do Brasil — modelo escuro",
+    "category": "Vídeos",
+    "year": 2026,
+    "description": "Vídeo de produto com apresentação da camisa em cenário iluminado.",
+    "media": [
+      {
+        "type": "video/mp4",
+        "data": "assets/trabalhos/camisa-brasil-escura.mp4",
+        "poster": "assets/trabalhos/camisa-brasil-escura-poster.webp"
+      }
+    ]
+  },
+  {
+    "id": "selecionado-camisa-brasil-amarela",
+    "title": "Camisas do Brasil — modelo amarelo",
+    "category": "Vídeos",
+    "year": 2026,
+    "description": "Vídeo de produto com destaque para a camisa amarela.",
+    "media": [
+      {
+        "type": "video/mp4",
+        "data": "assets/trabalhos/camisa-brasil-amarela.mp4",
+        "poster": "assets/trabalhos/camisa-brasil-amarela-poster.webp"
+      }
+    ]
+  },
+  {
+    "id": "selecionado-mil-itens-brinquedos",
+    "title": "Mil Itens — seleção de brinquedos",
+    "category": "Vídeos",
+    "year": 2026,
+    "description": "Vídeo de loja com destaque para jogos e brinquedos.",
+    "media": [
+      {
+        "type": "video/mp4",
+        "data": "assets/trabalhos/mil-itens-brinquedos.mp4",
+        "poster": "assets/trabalhos/mil-itens-brinquedos-poster.webp"
+      }
+    ]
+  },
+  {
+    "id": "selecionado-evento-infantil",
+    "title": "Evento infantil — cobertura audiovisual",
+    "category": "Vídeos",
+    "year": 2026,
+    "description": "Registro em vídeo com cenas do palco, do público e das atividades do evento.",
+    "media": [
+      {
+        "type": "video/mp4",
+        "data": "assets/trabalhos/evento-infantil.mp4",
+        "poster": "assets/trabalhos/evento-infantil-poster.webp"
+      }
+    ]
+  },
+  {
+    "id": "selecionado-mil-itens-tour",
+    "title": "Mil Itens — tour pela loja",
+    "category": "Vídeos",
+    "year": 2026,
+    "description": "Vídeo com apresentação dos corredores e dos produtos da loja.",
+    "media": [
+      {
+        "type": "video/mp4",
+        "data": "assets/trabalhos/mil-itens-tour.mp4",
+        "poster": "assets/trabalhos/mil-itens-tour-poster.webp"
+      }
+    ]
+  },
+  {
+    "id": "selecionado-pizza-preparo",
+    "title": "Do preparo à pizza",
+    "category": "Vídeos",
+    "year": 2026,
+    "description": "Vídeo gastronômico que acompanha a montagem da pizza, da massa à cobertura.",
+    "media": [
+      {
+        "type": "video/mp4",
+        "data": "assets/trabalhos/pizza-preparo.mp4",
+        "poster": "assets/trabalhos/pizza-preparo-poster.webp"
+      }
+    ]
   }
 ];
