@@ -73,3 +73,10 @@ footer>p,footer>div,.manage-link{font-size:12px;line-height:1.6}
  .wave-letter{transform:none!important}
 }
 @media(prefers-reduced-motion:reduce){.wave-letter{transform:none!important;transition:none}}
+
+/* Apresentação das capas e mídias de projeto. */
+.project-cover,.modal-media-frame>img,.modal-media-frame>video,
+.modal-media-frame>.project-pdf,.modal-media-frame>.art{border-radius:15px}
+.project-cover-portrait{aspect-ratio:4/5;background:#d3d7dc}
+.project-cover-portrait img{object-fit:contain}
+.modal-media-frame>img,.modal-media-frame>video{width:auto;height:auto;max-width:100%;max-height:100%}

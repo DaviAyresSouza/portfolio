@@ -21,34 +21,49 @@ function artMarkup(type,slide=0){
  if(type==='editorial')return '<div class="art art-editorial"><small>ESTUDO EDITORIAL — VOL. 01</small><div><div class="editorial-rule"></div><h3>entre<br>formas.</h3></div><p>Um exercício sobre espaço, equilíbrio e as possibilidades da palavra.</p><div class="editorial-circle"></div></div>';
  return '<div class="film-cover"><img src="assets/portrait-warm.webp" alt="Retrato de Davi em iluminação cinematográfica" loading="lazy"><div class="film-overlay"><span>▷</span><h3>Um olhar<br>em movimento.</h3><small>PRÉVIA DEMONSTRATIVA / 06 SEGUNDOS</small></div></div>';
 }
-function currentProjects(){const published=userProjects.filter(p=>p.published);return published.length?published:demoProjects}
+function currentProjects(){
+ const published=userProjects.filter(p=>p.published);
+ const selected=window.PORTFOLIO_SELECTED_PROJECTS||[];
+ const projects=[...selected,...published];
+ return projects.length?projects:demoProjects;
+}
 function mediaCover(p){
- if(!p.cloud)return artMarkup(p.art);
+ if(!p.media)return artMarkup(p.art);
  const m=p.media[0];if(!m||!m.data)return '<div class="media-placeholder">Prévia indisponível</div>';
+ if(m.poster)return `<img src="${esc(m.poster)}" alt="${esc(p.title)}" loading="lazy">`;
  if(m.type==='application/pdf')return '<div class="media-placeholder"><span>PDF</span><strong>'+esc(p.title)+'</strong><small>Explore o projeto ↗</small></div>';
  return m.type.startsWith('video/')?`<video src="${esc(m.data)}" preload="metadata" muted playsinline aria-label="Prévia de ${esc(p.title)}"></video>`:`<img src="${esc(m.data)}" alt="${esc(p.title)}" loading="lazy">`;
 }
 function renderProjects(){
  const all=currentProjects(),list=all.filter(p=>activeFilter==='Todos'||p.category===activeFilter);
- $('#project-grid').innerHTML=list.map(p=>`<article class="project-card"><button class="project-button" data-id="${esc(p.id)}" aria-label="Abrir projeto: ${esc(p.title)}"><div class="project-cover">${mediaCover(p)}<span class="project-badge">${p.cloud?'PROJETO':'ESTUDO DEMONSTRATIVO'}</span><span class="project-open" aria-hidden="true">↗</span></div><div class="project-caption"><div><h3>${esc(p.title)}</h3><p>${esc(p.category)}${p.category==='Carrosséis'?' · '+(p.cloud?p.media.length:p.slides)+' páginas':''}</p></div><span>${p.year}</span></div></button></article>`).join('');
+ $('#project-grid').innerHTML=list.map(p=>`<article class="project-card"><button class="project-button" data-id="${esc(p.id)}" aria-label="Abrir projeto: ${esc(p.title)}"><div class="project-cover${p.id.startsWith('selecionado-')&&['Posts','Carrosséis'].includes(p.category)?' project-cover-portrait':''}">${mediaCover(p)}<span class="project-badge">${p.media?'PROJETO':'ESTUDO DEMONSTRATIVO'}</span><span class="project-open" aria-hidden="true">↗</span></div><div class="project-caption"><div><h3>${esc(p.title)}</h3><p>${esc(p.category)}${p.category==='Carrosséis'?' · '+(p.media?p.media.length:p.slides)+' páginas':''}</p></div><span>${p.year}</span></div></button></article>`).join('');
  $('.empty-state').hidden=!!list.length;$('.work-counter').textContent=list.length?'01 — '+String(list.length).padStart(2,'0'):'00';$('.nav sup').textContent=String(all.length).padStart(2,'0');$('.filters sup').textContent=String(all.length).padStart(2,'0');
  $$('.project-button').forEach(b=>{b.onclick=()=>{lastProjectButton=b;openProject(all.find(p=>p.id===b.dataset.id))};b.onpointerenter=()=>{if(matchMedia('(pointer:fine)').matches)$('.cursor-tag').classList.add('on')};b.onpointerleave=()=>$('.cursor-tag').classList.remove('on')});
  if(window.gsap&&!reduce)gsap.fromTo('.project-card',{opacity:0,y:24},{opacity:1,y:0,duration:.55,stagger:.045,clearProps:'transform,opacity'});
  window.ScrollTrigger?.refresh();
 }
 $$('[data-filter]').forEach(b=>b.onclick=()=>{activeFilter=b.dataset.filter;$$('[data-filter]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b))});renderProjects()});
-function openProject(p){activeProject=p;slideIndex=0;$('#modal-title').textContent=p.title;$('#modal-category').textContent=p.category.toUpperCase()+' / '+p.year;$('#modal-description').textContent=p.description;$('#modal-note').textContent=p.cloud?'Design e produção por Davi Ayres.':'Conteúdo demonstrativo. Os trabalhos definitivos serão adicionados em breve.';renderSlide();$('#project-dialog').showModal();$('.cursor-tag').classList.remove('on')}
-function renderSlide(){const p=activeProject,n=p.cloud?p.media.length:p.slides;let content;
- if(p.cloud){const m=p.media[slideIndex];
+function openProject(p){activeProject=p;slideIndex=0;$('#modal-title').textContent=p.title;$('#modal-category').textContent=p.category.toUpperCase()+' / '+p.year;$('#modal-description').textContent=p.description;$('#modal-note').textContent=p.media?'Design e produção por Davi Ayres.':'Conteúdo demonstrativo. Os trabalhos definitivos serão adicionados em breve.';renderSlide();$('#project-dialog').showModal();$('.cursor-tag').classList.remove('on')}
+function renderSlide(){const p=activeProject,n=p.media?p.media.length:p.slides;let content;
+ if(p.media){const m=p.media[slideIndex];
   if(!m?.data)content='<div class="media-placeholder">Não foi possível carregar esta mídia. Feche e atualize os projetos.</div>';
   else if(m.type==='application/pdf')content=`<iframe class="project-pdf" src="${esc(m.data)}#toolbar=0&navpanes=0" title="${esc(p.title)} — PDF"></iframe>`;
-  else content=m.type.startsWith('video/')?`<video controls controlslist="nodownload noremoteplayback" disablepictureinpicture disableremoteplayback playsinline preload="metadata" src="${esc(m.data)}" aria-label="${esc(p.title)}"></video>`:`<img src="${esc(m.data)}" alt="${esc(p.title)} — imagem ${slideIndex+1}">`;
+  else content=m.type.startsWith('video/')?`<video controls controlslist="nodownload noremoteplayback" disablepictureinpicture disableremoteplayback playsinline preload="metadata" ${m.poster?`poster="${esc(m.poster)}"`:''} src="${esc(m.data)}" aria-label="${esc(p.title)}"></video>`:`<img src="${esc(m.data)}" alt="${esc(p.title)} — imagem ${slideIndex+1}">`;
  }
  else if(p.art==='film')content='<video controls controlslist="nodownload noremoteplayback" disablepictureinpicture disableremoteplayback playsinline preload="metadata" poster="assets/portrait-warm.webp" aria-label="Prévia de movimento com retrato de Davi"><source src="assets/demo-motion.webm" type="video/webm"><source src="assets/demo-motion.mp4" type="video/mp4"></video>';
  else content=artMarkup(p.art,slideIndex);
  $('#modal-media').innerHTML=`<div class="modal-media-frame">${content}</div>`;$('#slide-count').textContent=`${String(slideIndex+1).padStart(2,'0')} / ${String(n).padStart(2,'0')}`;$('#slide-prev').disabled=slideIndex===0;$('#slide-next').disabled=slideIndex===n-1;$('.modal-navigation').hidden=n===1;
+ if(p.playInSequence&&slideIndex<n-1){
+  const video=$('#modal-media video');
+  video?.addEventListener('ended',()=>{
+   if(activeProject!==p||!$('#project-dialog').open)return;
+   slideIndex++;
+   renderSlide();
+   $('#modal-media video')?.play().catch(()=>{});
+  },{once:true});
+ }
 }
-$('#slide-prev').onclick=()=>{if(slideIndex>0){slideIndex--;renderSlide()}};$('#slide-next').onclick=()=>{if(slideIndex<(activeProject.cloud?activeProject.media.length:activeProject.slides)-1){slideIndex++;renderSlide()}};
+$('#slide-prev').onclick=()=>{if(slideIndex>0){slideIndex--;renderSlide()}};$('#slide-next').onclick=()=>{if(slideIndex<(activeProject.media?activeProject.media.length:activeProject.slides)-1){slideIndex++;renderSlide()}};
 $('#project-dialog').addEventListener('keydown',e=>{if(e.target.tagName==='VIDEO')return;if(e.key==='ArrowRight')$('#slide-next').click();if(e.key==='ArrowLeft')$('#slide-prev').click()});
 $$('dialog').forEach(d=>{$('.dialog-close',d).onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}});d.addEventListener('close',()=>{$$('video',d).forEach(v=>v.pause());if(d.id==='project-dialog')lastProjectButton?.focus()})});
 const toggle=$('.menu-toggle'),menu=$('.mobile-nav');function setMenu(on){menu.classList.toggle('open',on);menu.inert=!on;toggle.setAttribute('aria-expanded',String(on));toggle.setAttribute('aria-label',on?'Fechar menu':'Abrir menu');document.body.style.overflow=on?'hidden':''}
@@ -98,7 +113,7 @@ async function refreshProjects(){
  if(refreshPromise)return refreshPromise;
  refreshPromise=(async()=>{try{
   const projects=await cloud.list(panelUnlocked);userProjects=projects;lastRefresh=Date.now();renderProjects();
-  publicStatus.textContent=projects.some(p=>p.published)?'Trabalhos selecionados':'Curadoria em construção · projetos demonstrativos';
+  publicStatus.textContent=currentProjects()!==demoProjects?'Trabalhos selecionados':'Curadoria em construção · projetos demonstrativos';
   $('#cloud-retry').hidden=true;$('#project-sync').hidden=true;if(panelUnlocked)manageList();
  }catch(e){publicStatus.textContent='Não foi possível atualizar os projetos online.';$('#cloud-retry').hidden=false;$('#project-sync').hidden=false;throw e;}
  finally{refreshPromise=null;}})();return refreshPromise;
