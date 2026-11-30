@@ -44,6 +44,12 @@ function renderProjects(){
 }
 $$('[data-filter]').forEach(b=>b.onclick=()=>{activeFilter=b.dataset.filter;$$('[data-filter]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b))});renderProjects()});
 function openProject(p){activeProject=p;slideIndex=0;$('#modal-title').textContent=p.title;$('#modal-category').textContent=p.category.toUpperCase()+' / '+p.year;$('#modal-description').textContent=p.description;$('#modal-note').textContent=p.media?'Design e produção por Davi Ayres.':'Conteúdo demonstrativo. Os trabalhos definitivos serão adicionados em breve.';renderSlide();$('#project-dialog').showModal();$('.cursor-tag').classList.remove('on')}
+document.addEventListener('portfolio:open-video', event => {
+  const project = currentProjects().find(item => item.id === event.detail?.id);
+  if (!project || !event.target.closest('#motion-reel')) return;
+  lastProjectButton = event.detail.trigger;
+  openProject(project);
+});
 function renderSlide(){const p=activeProject,n=p.media?p.media.length:p.slides;let content;
  if(p.media){const m=p.media[slideIndex];
   if(!m?.data)content='<div class="media-placeholder">Não foi possível carregar esta mídia. Feche e atualize os projetos.</div>';
