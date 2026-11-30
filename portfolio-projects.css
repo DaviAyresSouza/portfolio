@@ -1,5 +1,4 @@
 .brand-tunnel {
-  --tunnel-progress: 0;
   position: relative;
   scroll-margin-top: -84px;
   height: calc(100svh + clamp(900px, 137vh, 1450px));
@@ -54,13 +53,13 @@
   z-index: -1;
   opacity: .38;
   mask-image: linear-gradient(transparent, #000 26%, #000 72%, transparent);
-  transform: translate3d(calc(-10% + 20% * var(--tunnel-progress)), calc(9% - 14% * var(--tunnel-progress)), 0);
+  animation: fog-drift-back 25s ease-in-out infinite alternate;
 }
 
 .tunnel-fog-front {
-  z-index: 2;
+  z-index: 0;
   opacity: .37;
-  transform: translate3d(calc(12% - 24% * var(--tunnel-progress)), calc(33% - 14% * var(--tunnel-progress)), 0) scale(1.14);
+  animation: fog-drift-front 19s ease-in-out infinite alternate;
   mask-image: linear-gradient(transparent 38%, #000 83%, transparent 100%);
 }
 
@@ -91,7 +90,11 @@
   font-size: .9rem;
 }
 
+.tunnel-swipe-hint { display: none; }
+
 .tunnel-stage {
+  --card-max-width: min(51vw, 500px);
+  touch-action: pan-y;
   position: relative;
   z-index: 1;
   min-height: 0;
@@ -106,7 +109,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
   gap: 0 .65rem;
-  width: clamp(235px, min(43vw, 64vh), 500px);
+  width: min(var(--card-max-width), calc(var(--card-height, 300px) * var(--cover-ratio, 1.46)));
   overflow: hidden;
   padding: 0;
   border: 1px solid #8a95a385;
@@ -126,11 +129,25 @@
 .tunnel-card-image {
   grid-column: 1 / -1;
   display: block;
-  aspect-ratio: 440 / 300;
-  background-image: url('assets/portfolio/covers.webp');
-  background-size: 500% 400%;
-  background-repeat: no-repeat;
+  aspect-ratio: var(--cover-ratio, 1.46);
+  background: #14171d;
 }
+
+.tunnel-card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .24s ease;
+}
+
+.tunnel-card-image img.is-ready { opacity: 1; }
+
+.tunnel-card.is-portrait .tunnel-card-title,
+.tunnel-card.is-portrait .tunnel-card-count { grid-column: 1 / -1; }
+.tunnel-card.is-portrait .tunnel-card-title { padding-bottom: .25rem; }
+.tunnel-card.is-portrait .tunnel-card-count { padding: 0 .8rem .55rem; }
 
 .tunnel-card-title,
 .tunnel-card-count {
@@ -310,13 +327,15 @@ body:has(#browse-dialog[open]) { overflow: hidden; }
 
 @media (max-width: 700px) {
   .brand-tunnel { height: calc(100svh + 780px); }
-  .tunnel-card { width: clamp(192px, min(60vw, 45vh), 325px); }
+  .tunnel-stage { --card-max-width: min(74vw, 350px); }
+  .tunnel-scroll-hint { display: none; }
+  .tunnel-swipe-hint { display: inline; }
   .tunnel-fog { background-size: auto 72%; }
   .creative-selection .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-height: 540px) {
-  .tunnel-card { width: clamp(150px, 44vh, 240px); }
+  .tunnel-stage { --card-max-width: min(55vw, 320px); }
   .tunnel-header h2 { font-size: clamp(2.25rem, 7vh, 3.4rem); }
   .tunnel-screen { min-height: 0; }
 }
@@ -324,7 +343,8 @@ body:has(#browse-dialog[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .brand-tunnel { height: auto; }
   .tunnel-screen { position: relative; top: auto; height: min(44rem, 85svh); }
-  .browse-dialog[open] { animation: none; }
+  .browse-dialog[open], .tunnel-fog { animation: none; }
+  .tunnel-card-image img { transition: none; }
 }
 
 .creative-selection .project-card,

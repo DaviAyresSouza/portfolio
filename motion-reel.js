@@ -7,7 +7,6 @@
 
   const stage = reel.querySelector('.reel-stage');
   const label = reel.querySelector('.reel-current');
-  const clouds = [...reel.querySelectorAll('.reel-cloud')];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   let active = 0;
   let visible = false;
@@ -15,7 +14,9 @@
   let frame = 0;
   let dragStart;
   let ignoreClickUntil = 0;
-  let fogPulse = 0;
+  let position = 0;
+  let target = 0;
+  let lastFrame = 0;
 
   const cards = projects.map((project, index) => {
     const button = document.createElement('button');
@@ -65,18 +66,41 @@
     }
   }
 
-  function render() {
+  function wrap(value) {
     const length = cards.length;
+    return ((value + length / 2) % length + length) % length - length / 2;
+  }
+
+  function paint(time = performance.now()) {
+    frame = 0;
+    const elapsed = Math.min(48, Math.max(10, time - lastFrame));
+    lastFrame = time;
+    const difference = target - position;
+    position = reduce.matches || Math.abs(difference) < .005 ? target :
+      position + difference * (1 - Math.exp(-elapsed / 112));
     cards.forEach((card, index) => {
-      const step = ((index - active + Math.floor(length / 2) + length) % length) - Math.floor(length / 2);
+      const step = wrap(index - position);
       const distance = Math.abs(step);
+      const edgeFade = Math.min(1, Math.max(0, (cards.length / 2 - distance) * 3));
       card.style.setProperty('--step', step);
-      card.style.setProperty('--drop', distance * 13 + 'px');
-      card.style.setProperty('--depth', distance * -95 + 'px');
+      card.style.setProperty('--drop', distance * 14 + 'px');
+      card.style.setProperty('--depth', distance * -105 + 'px');
       card.style.setProperty('--angle', step * -13 + 'deg');
-      card.style.setProperty('--scale', 1 - distance * .065);
-      card.style.setProperty('--layer', 5 - distance);
-      card.style.setProperty('--light', 1 - distance * .19);
+      card.style.setProperty('--scale', 1 - distance * .071);
+      card.style.setProperty('--layer', 30 - Math.round(distance * 10));
+      card.style.setProperty('--light', 1 - distance * .18);
+      card.style.setProperty('--reel-opacity', edgeFade);
+      card.style.pointerEvents = edgeFade < .08 ? 'none' : '';
+    });
+    if (Math.abs(position - target) > .005) {
+      frame = requestAnimationFrame(paint);
+    } else {
+      position = target = active;
+    }
+  }
+
+  function render() {
+    cards.forEach((card, index) => {
       card.classList.toggle('is-current', index === active);
       card.tabIndex = index === active ? 0 : -1;
       card.setAttribute('aria-label', (index === active ? 'Assistir: ' : 'Selecionar: ') + projects[index].title);
@@ -88,29 +112,12 @@
   }
 
   function select(index) {
+    const delta = wrap(index - active);
+    if (!delta) return;
+    target += delta;
     active = (index + cards.length) % cards.length;
-    fogPulse = 1;
     render();
-    queueFog();
-  }
-
-  function paintFog(time) {
-    frame = 0;
-    if (!visible || reduce.matches) return;
-    const bounds = reel.getBoundingClientRect();
-    const progress = Math.max(0, Math.min(1, (innerHeight - bounds.top) / (innerHeight + bounds.height)));
-    clouds.forEach((cloud, index) => {
-      const direction = index ? -1 : 1;
-      cloud.style.setProperty('--fog-x', ((progress - .5) * 315 * direction + Math.sin(time / 3800 + index) * 22) + 'px');
-      cloud.style.setProperty('--fog-y', (-progress * (145 + index * 45) - fogPulse * 29) + 'px');
-      cloud.style.setProperty('--fog-alpha', Math.min(.95, .46 + .36 * progress + fogPulse * .3));
-    });
-    fogPulse *= .95;
-    frame = requestAnimationFrame(paintFog);
-  }
-
-  function queueFog() {
-    if (visible && !reduce.matches && !frame) frame = requestAnimationFrame(paintFog);
+    if (!frame) frame = requestAnimationFrame(paint);
   }
 
   reel.querySelector('[data-reel-prev]').addEventListener('click', () => select(active - 1));
@@ -138,13 +145,16 @@
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     syncPreview();
-    queueFog();
   }, { threshold: .2 }).observe(stage);
   document.addEventListener('visibilitychange', syncPreview);
-  reduce.addEventListener('change', () => { syncPreview(); queueFog(); });
+  reduce.addEventListener('change', () => {
+    syncPreview();
+    if (!frame) frame = requestAnimationFrame(paint);
+  });
   document.querySelectorAll('dialog').forEach(dialog => {
     new MutationObserver(syncPreview).observe(dialog, { attributes: true, attributeFilter: ['open'] });
   });
   reel.hidden = false;
   render();
+  paint();
 })();

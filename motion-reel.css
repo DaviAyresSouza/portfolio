@@ -20,10 +20,14 @@
   width: 150%; height: 57%;
   z-index: -1;
   object-fit: fill;
-  transform: translate3d(var(--fog-x,0px),var(--fog-y,0px),0);
-  opacity: var(--fog-alpha,.62);
+  opacity: .62;
+  animation: fog-drift-back 21s ease-in-out infinite alternate;
 }
-.reel-cloud-front { z-index:2; inset:auto auto -15% -24%; opacity:calc(var(--fog-alpha,.62) * .45) }
+.reel-cloud-front {
+  inset: auto auto -15% -24%;
+  opacity: .33;
+  animation: fog-drift-front 16s ease-in-out infinite alternate;
+}
 .reel-header,.reel-controls {
   position:relative;
   z-index:3;
@@ -53,10 +57,10 @@
   background:#181b21;
   outline-offset:5px;
   box-shadow:0 15px 40px #0009;
-  transition:transform .68s cubic-bezier(.22,.8,.24,1), filter .55s, opacity .42s;
   transform:translate(-50%,-50%) translate3d(calc(var(--step) * var(--reel-shift)),var(--drop),var(--depth)) rotateY(var(--angle)) scale(var(--scale));
   z-index:var(--layer);
   filter:brightness(var(--light));
+  opacity: var(--reel-opacity, 1);
 }
 .reel-card img,.reel-card video,.reel-card::after { position:absolute; inset:0; width:100%; height:100%; object-fit:cover }
 .reel-card::after { content:""; pointer-events:none; background:linear-gradient(transparent 45%,#090b12ea 100%) }
@@ -85,5 +89,5 @@
 }
 @media(prefers-reduced-motion:reduce) {
   .reel-card,.reel-card mark,.reel-card video { transition:none }
-  .reel-cloud { transform:none }
+  .reel-cloud { animation:none }
 }
