@@ -46,6 +46,107 @@ window.PORTFOLIO_SELECTED_PROJECTS = [
     ]
   },
   {
+    "id": "selecionado-limpa-toca-visita",
+    "title": "Limpa Tóca — checklist antes da visita",
+    "category": "Carrosséis",
+    "year": 2026,
+    "description": "Carrossel com uma cena contínua para mostrar os pontos da casa que merecem atenção antes de receber visitas.",
+    "media": [
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/limpa-toca-visita-01.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/limpa-toca-visita-02.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/limpa-toca-visita-03.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/limpa-toca-visita-04.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/limpa-toca-visita-05.webp"
+      }
+    ]
+  },
+  {
+    "id": "selecionado-biohome-cozinha",
+    "title": "BioHome — mau cheiro na cozinha",
+    "category": "Carrosséis",
+    "year": 2026,
+    "description": "Carrossel sobre três pontos da cozinha que podem concentrar odores.",
+    "media": [
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/biohome-cozinha-01.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/biohome-cozinha-02.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/biohome-cozinha-03.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/biohome-cozinha-04.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/biohome-cozinha-05.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/biohome-cozinha-06.webp"
+      }
+    ]
+  },
+  {
+    "id": "selecionado-watertech-institucional",
+    "title": "WaterTech — soluções ambientais",
+    "category": "Carrosséis",
+    "year": 2026,
+    "description": "Carrossel institucional sobre atuação, missão e valores da WaterTech.",
+    "media": [
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/watertech-institucional-01.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/watertech-institucional-02.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/watertech-institucional-03.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/watertech-institucional-04.webp"
+      }
+    ]
+  },
+  {
+    "id": "selecionado-tramontina-pressao",
+    "title": "Tramontina — panela de pressão",
+    "category": "Vídeos",
+    "year": 2026,
+    "description": "Vídeo de apresentação de produto para redes sociais.",
+    "media": [
+      {
+        "type": "video/mp4",
+        "data": "assets/trabalhos/tramontina-pressao.mp4",
+        "poster": "assets/trabalhos/tramontina-pressao-poster.webp"
+      }
+    ]
+  },
+  {
     "id": "selecionado-cred",
     "title": "CredBrasil Fiança — identidade visual",
     "category": "Identidades",
@@ -272,6 +373,214 @@ window.PORTFOLIO_SELECTED_PROJECTS = [
       {
         "type": "image/webp",
         "data": "assets/trabalhos/rainha-almoco.webp"
+      }
+    ]
+  },
+  {
+    "id": "selecionado-limpa-toca-odores",
+    "title": "Limpa Tóca — quando o cheiro volta",
+    "category": "Carrosséis",
+    "year": 2026,
+    "description": "Carrossel educativo sobre odores em ambientes com pets.",
+    "media": [
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/limpa-toca-odores-01.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/limpa-toca-odores-02.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/limpa-toca-odores-03.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/limpa-toca-odores-04.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/limpa-toca-odores-05.webp"
+      }
+    ]
+  },
+  {
+    "id": "selecionado-biohome-pia",
+    "title": "BioHome — de onde vem o mau cheiro?",
+    "category": "Carrosséis",
+    "year": 2026,
+    "description": "Carrossel que explica a origem dos odores na pia, nos ralos e na caixa de gordura.",
+    "media": [
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/biohome-pia-01.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/biohome-pia-02.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/biohome-pia-03.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/biohome-pia-04.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/biohome-pia-05.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/biohome-pia-06.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/biohome-pia-07.webp"
+      }
+    ]
+  },
+  {
+    "id": "selecionado-watertech-checklist",
+    "title": "WaterTech — checklist para a reunião da ETE",
+    "category": "Carrosséis",
+    "year": 2026,
+    "description": "Carrossel com pontos de revisão para a última reunião do ano de uma estação de tratamento de efluentes.",
+    "media": [
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/watertech-checklist-01.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/watertech-checklist-02.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/watertech-checklist-03.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/watertech-checklist-04.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/watertech-checklist-05.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/watertech-checklist-06.webp"
+      }
+    ]
+  },
+  {
+    "id": "selecionado-watertech-lagoa",
+    "title": "WaterTech — evolução de uma lagoa de tratamento",
+    "category": "Carrosséis",
+    "year": 2026,
+    "description": "Carrossel que apresenta o antes e depois de uma estação de tratamento de efluentes de frigorífico.",
+    "media": [
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/watertech-lagoa-01.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/watertech-lagoa-02.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/watertech-lagoa-03.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/watertech-lagoa-04.webp"
+      }
+    ]
+  },
+  {
+    "id": "selecionado-brava-inox",
+    "title": "Tramontina — panela de pressão Brava Inox",
+    "category": "Vídeos",
+    "year": 2026,
+    "description": "Vídeo de apresentação de produto para redes sociais.",
+    "media": [
+      {
+        "type": "video/mp4",
+        "data": "assets/trabalhos/brava-inox.mp4",
+        "poster": "assets/trabalhos/brava-inox-poster.webp"
+      }
+    ]
+  },
+  {
+    "id": "selecionado-betanin-mop",
+    "title": "Betanin — mop Noviça 8 L",
+    "category": "Vídeos",
+    "year": 2026,
+    "description": "Vídeo de apresentação de produto para redes sociais.",
+    "media": [
+      {
+        "type": "video/mp4",
+        "data": "assets/trabalhos/betanin-mop.mp4",
+        "poster": "assets/trabalhos/betanin-mop-poster.webp"
+      }
+    ]
+  },
+  {
+    "id": "selecionado-oster-fritadeira",
+    "title": "Oster — fritadeira sem óleo",
+    "category": "Vídeos",
+    "year": 2026,
+    "description": "Vídeo de apresentação de produto para redes sociais.",
+    "media": [
+      {
+        "type": "video/mp4",
+        "data": "assets/trabalhos/oster-fritadeira.mp4",
+        "poster": "assets/trabalhos/oster-fritadeira-poster.webp"
+      }
+    ]
+  },
+  {
+    "id": "selecionado-mimo-frigideiras",
+    "title": "Mimo — frigideiras",
+    "category": "Vídeos",
+    "year": 2026,
+    "description": "Vídeo de apresentação de produto para redes sociais.",
+    "media": [
+      {
+        "type": "video/mp4",
+        "data": "assets/trabalhos/mimo-frigideiras.mp4",
+        "poster": "assets/trabalhos/mimo-frigideiras-poster.webp"
+      }
+    ]
+  },
+  {
+    "id": "selecionado-leonora-pratos",
+    "title": "Leonora — pratos",
+    "category": "Vídeos",
+    "year": 2026,
+    "description": "Vídeo de apresentação de produto para redes sociais.",
+    "media": [
+      {
+        "type": "video/mp4",
+        "data": "assets/trabalhos/leonora-pratos.mp4",
+        "poster": "assets/trabalhos/leonora-pratos-poster.webp"
+      }
+    ]
+  },
+  {
+    "id": "selecionado-guirlanda-evento",
+    "title": "Guirlanda — cobertura de evento",
+    "category": "Vídeos",
+    "year": 2026,
+    "description": "Registro audiovisual de um evento com atividade de guirlandas.",
+    "media": [
+      {
+        "type": "video/mp4",
+        "data": "assets/trabalhos/guirlanda-evento.mp4",
+        "poster": "assets/trabalhos/guirlanda-evento-poster.webp"
       }
     ]
   }
