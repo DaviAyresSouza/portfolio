@@ -226,8 +226,6 @@
   font-size: clamp(1rem, 2.15vw, 1.6rem);
 }
 
-.practice { position: relative; }
-.practice-anchor { position: absolute; inset: 0 auto auto 0; }
 
 .browse-dialog {
   position: fixed;
@@ -337,4 +335,39 @@ body:has(#browse-dialog[open]) { overflow: hidden; }
 
 @media (max-height: 540px) {
   .tunnel-screen { padding-top: 72px; }
+}
+
+.about[data-theme="light"] {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.about[data-theme="light"] .section-kicker,
+.about[data-theme="light"] .about-details {
+  border-color: #a6aeb9;
+}
+
+.about[data-theme="light"] .section-kicker,
+.about[data-theme="light"] .eyebrow,
+.about[data-theme="light"] .about-details > span,
+.about[data-theme="light"] h2 em {
+  color: #414a55;
+}
+
+.about[data-theme="light"] .about-copy > p:not(.eyebrow) {
+  color: #353d46;
+  font-size: 1rem;
+}
+
+.about[data-theme="light"] .about-details strong {
+  color: var(--ink);
+}
+
+.about[data-theme="light"] .about-visual > img {
+  height: 100%;
+}
+
+.about[data-theme="light"] .image-caption {
+  background: #e2e7ede8;
+  color: var(--ink);
 }
