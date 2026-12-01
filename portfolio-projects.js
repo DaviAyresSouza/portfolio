@@ -71,7 +71,29 @@
         const matches = projects.filter(project => brandOf(project) === view.brand &&
           (!view.categories || view.categories.includes(project.category)));
         choices.className = 'browse-project-grid';
-        if (matches.length) choices.replaceChildren(...matches.map(projectCard));
+        if (view.tunnel && matches.length) {
+          const leadId = brands.find(brand => brand.name === view.brand)?.projects[0];
+          const lead = matches.find(project => project.id === leadId) || matches[0];
+          const feature = document.createElement('div');
+          feature.className = 'tunnel-detail-feature';
+          const card = projectCard(lead);
+          const description = document.createElement('div');
+          description.className = 'tunnel-detail-description';
+          const paragraph = document.createElement('p');
+          paragraph.textContent = lead.description;
+          const viewProject = document.createElement('button');
+          viewProject.type = 'button';
+          viewProject.className = 'underlink';
+          viewProject.textContent = 'Abrir projeto';
+          viewProject.addEventListener('click', () => card.querySelector('button').click());
+          description.append(paragraph, viewProject);
+          feature.append(card, description);
+          const more = document.createElement('div');
+          more.className = 'tunnel-detail-more';
+          more.append(...matches.filter(project => project !== lead).map(projectCard));
+          choices.replaceChildren(feature);
+          if (more.childElementCount) choices.append(more);
+        } else if (matches.length) choices.replaceChildren(...matches.map(projectCard));
         else {
           const empty = document.createElement('p');
           empty.textContent = 'Nenhum projeto publicado nesta seleção.';
@@ -110,6 +132,7 @@
     function open(view, opener) {
       trigger = opener;
       views = [view];
+      dialog.classList.toggle('tunnel-detail', Boolean(view.tunnel));
       if (!dialog.open) dialog.showModal();
       render();
     }
@@ -121,7 +144,7 @@
     });
     dialog.addEventListener('close', () => trigger?.focus({ preventScroll: true }));
     document.addEventListener('portfolio:open-brand', event => {
-      open({ brand: event.detail.brand }, event.detail.trigger);
+      open({ brand: event.detail.brand, tunnel: true }, event.detail.trigger);
     });
 
     return { refresh: () => { if (dialog.open && views.length && !document.getElementById('project-dialog').open) render(false); } };

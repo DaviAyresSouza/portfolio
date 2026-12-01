@@ -1,7 +1,7 @@
 .brand-tunnel {
   position: relative;
   scroll-margin-top: -84px;
-  height: calc(100svh + clamp(900px, 137vh, 1450px));
+  height: calc(100svh + clamp(1120px, 165vh, 1900px));
   background: #08090b;
   color: var(--paper);
 }
@@ -15,7 +15,7 @@
   min-height: 390px;
   overflow: clip;
   isolation: isolate;
-  padding: clamp(94px, 12vh, 130px) var(--pad) clamp(18px, 4vh, 42px);
+  padding: clamp(86px, 12vh, 116px) var(--pad) clamp(18px, 4vh, 42px);
 }
 
 .tunnel-studio,
@@ -70,10 +70,16 @@
 }
 
 .tunnel-header {
-  text-align: center;
+  justify-self: start;
+  text-align: left;
 }
 
-.tunnel-header h2,
+.tunnel-header h2 {
+  font-size: clamp(2rem, 4.9vw, 5.5rem);
+  line-height: .96;
+  letter-spacing: -.055em;
+}
+
 .creative-header h2 {
   font-size: clamp(2.5rem, 6.8vw, 6.8rem);
   line-height: .93;
@@ -93,18 +99,20 @@
 .tunnel-swipe-hint { display: none; }
 
 .tunnel-stage {
-  --card-max-width: min(51vw, 500px);
+  --card-max-width: min(35vw, 420px);
   touch-action: pan-y;
   position: relative;
   z-index: 1;
   min-height: 0;
-  perspective: 960px;
+  perspective: 900px;
+  perspective-origin: 50% 50%;
+  transition: opacity .38s ease;
 }
 
 .tunnel-card {
   position: absolute;
   left: 50%;
-  top: 52%;
+  top: 50%;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
@@ -113,17 +121,18 @@
   overflow: hidden;
   padding: 0;
   border: 1px solid #8a95a385;
-  border-radius: 18px;
+  border-radius: 12px;
   background: #101317;
   color: #fff;
   box-shadow: 0 20px 62px #000a;
   text-align: left;
-  transition: border-color .18s;
+  transition: border-color .18s, box-shadow .24s ease;
 }
 
 .tunnel-card:hover,
 .tunnel-card[aria-current] {
   border-color: #e1e9f2;
+  box-shadow: 0 14px 44px #000b, 0 0 28px #b9d2f528;
 }
 
 .tunnel-card-image {
@@ -166,22 +175,84 @@
   white-space: nowrap;
 }
 
-.tunnel-controls {
-  display: grid;
-  grid-template-columns: 44px minmax(140px, 1fr) 44px;
-  align-items: center;
-  gap: .65rem;
-  justify-self: center;
-  width: min(100%, 370px);
-  margin-top: .45rem;
+
+.tunnel-footer {
+  z-index: 3;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
 }
 
-.tunnel-controls p {
-  text-align: center;
-  font-size: .9rem;
+.tunnel-selection { min-width: 0; }
+
+.tunnel-position {
+  color: #bfc9d5;
+  font-size: .78rem;
+  letter-spacing: .14em;
+}
+
+.tunnel-current {
+  margin-top: .3rem;
+  font: 500 clamp(1.8rem, 4vw, 4rem)/1 Clash, sans-serif;
+  letter-spacing: -.04em;
+  overflow-wrap: anywhere;
+}
+
+.tunnel-open {
+  margin-top: .7rem;
+  padding: .45rem 0;
+  background: transparent;
+  color: #f0f4fa;
+}
+
+.tunnel-controls {
+  display: flex;
+  flex: 0 0 auto;
+  gap: .55rem;
+}
+
+.tunnel-light {
+  position: absolute;
+  top: 53%;
+  left: 50%;
+  z-index: 0;
+  width: clamp(190px, 37vw, 570px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  background: radial-gradient(circle, #f5f6f4 0 1%, #cfe1ecbf 2%, #d1deff66 4%, #a3b9dd35 10%, #8196bd14 24%, transparent 62%);
+  mix-blend-mode: screen;
+}
+
+.tunnel-light::before {
+  content: '';
+  position: absolute;
+  inset: 46% -5%;
+  transform: rotate(-12deg);
+  background: radial-gradient(ellipse, #d4e4ff42, transparent 68%);
+}
+
+.tunnel-screen.is-opening .tunnel-stage { opacity: .35; }
+
+.tunnel-card-flight {
+  position: fixed;
+  pointer-events: none;
+  box-shadow: 0 23px 65px #000c;
+  overflow: hidden;
+}
+
+.tunnel-card-flight {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.tunnel-card-flight .tunnel-card-image {
+  min-height: 0;
+  aspect-ratio: auto;
 }
 
 .tunnel-controls button {
+  width: 44px;
   height: 44px;
   border: 1px solid #87919d8c;
   border-radius: 50%;
@@ -326,8 +397,10 @@
 body:has(#browse-dialog[open]) { overflow: hidden; }
 
 @media (max-width: 700px) {
-  .brand-tunnel { height: calc(100svh + 780px); }
-  .tunnel-stage { --card-max-width: min(74vw, 350px); }
+  .brand-tunnel { height: calc(100svh + 1070px); }
+  .tunnel-stage { --card-max-width: min(64vw, 340px); perspective: 750px; }
+  .tunnel-light { top: 52%; }
+  .tunnel-instruction { max-width: 32ch; }
   .tunnel-scroll-hint { display: none; }
   .tunnel-swipe-hint { display: inline; }
   .tunnel-fog { background-size: auto 72%; }
@@ -390,4 +463,66 @@ body:has(#browse-dialog[open]) { overflow: hidden; }
 .about[data-theme="light"] .image-caption {
   background: #e2e7ede8;
   color: var(--ink);
+}
+
+.browse-dialog.tunnel-detail {
+  inset: 0;
+  margin: auto;
+  width: min(calc(100% - 2rem), 68rem);
+  max-height: min(90dvh, 52rem);
+  height: fit-content;
+  border: 1px solid #637083;
+  border-radius: 20px;
+  background: #11151c;
+  color: #f0f4fa;
+}
+
+.browse-dialog.tunnel-detail[open] { animation: tunnel-detail-enter .32s var(--ease) both; }
+@keyframes tunnel-detail-enter {
+  from { opacity: 0; transform: translateY(12px) scale(.98); }
+  to { opacity: 1; transform: none; }
+}
+
+.tunnel-detail #browse-choices { display: block; }
+.tunnel-detail-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+  align-items: center;
+  gap: clamp(1.1rem, 4vw, 3.4rem);
+}
+.tunnel-detail .tunnel-detail-feature .project-cover {
+  aspect-ratio: auto;
+  min-height: 6rem;
+}
+.tunnel-detail .tunnel-detail-feature .project-cover img {
+  width: 100%;
+  height: auto;
+  max-height: 48dvh;
+  object-fit: contain;
+}
+.tunnel-detail .project-caption { color: #f0f4fa; }
+.tunnel-detail .project-caption p,
+.tunnel-detail-description { color: #c1ccd9; }
+.tunnel-detail-description { font-size: 1rem; line-height: 1.55; }
+.tunnel-detail-description .underlink {
+  margin-top: 1rem;
+  padding: .45rem 0;
+  background: transparent;
+  color: #f0f4fa;
+}
+.tunnel-detail-more {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.15rem;
+  margin-top: 2rem;
+}
+
+@media (max-width: 680px) {
+  .tunnel-detail-feature { grid-template-columns: 1fr; }
+  .tunnel-detail-more { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tunnel-detail .tunnel-detail-feature .project-cover img { max-height: 41dvh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .browse-dialog.tunnel-detail[open] { animation: none; }
+  .tunnel-stage { transition: none; }
 }

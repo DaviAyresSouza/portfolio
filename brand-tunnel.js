@@ -3,8 +3,11 @@
   if (!brands?.length) return;
   const section = document.querySelector('#marcas');
   const screen = section.querySelector('.tunnel-screen');
+  const gallery = document.getElementById('browse-dialog');
   const stage = section.querySelector('.tunnel-stage');
   const label = section.querySelector('.tunnel-current');
+  const counter = section.querySelector('.tunnel-position');
+  const open = section.querySelector('.tunnel-open');
   const prev = section.querySelector('[data-tunnel-prev]');
   const next = section.querySelector('[data-tunnel-next]');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -18,6 +21,7 @@
   let drag;
   let ignoreClickUntil = 0;
   let focusCard = false;
+  let opening = false;
   let position = 0;
   let visible = false;
   let frame = 0;
@@ -29,6 +33,8 @@
     const count = document.createElement('span');
     button.type = 'button';
     button.className = 'tunnel-card';
+    button.setAttribute('aria-haspopup', 'dialog');
+    button.setAttribute('aria-label', 'Ver projetos de ' + brand.name);
     image.className = 'tunnel-card-image';
     image.setAttribute('aria-hidden', 'true');
     const media = projects.get(brand.projects[0])?.media?.[0];
@@ -52,15 +58,53 @@
     count.textContent = brand.projects.length === 1 ? '1 projeto' : brand.projects.length + ' projetos';
     button.append(image, title, count);
     button.addEventListener('click', () => {
-      if (performance.now() < ignoreClickUntil) return;
-      button.dispatchEvent(new CustomEvent('portfolio:open-brand', {
-        bubbles: true,
-        detail: { brand: brand.name, trigger: button }
-      }));
+      if (performance.now() >= ignoreClickUntil) openBrand(button, brand, button);
     });
     stage.append(button);
     return button;
   });
+
+  async function openBrand(card, brand, trigger) {
+    if (opening) return;
+    opening = true;
+    try {
+      if (!motion.matches && card.animate && getComputedStyle(card).visibility === 'visible') {
+        const box = card.getBoundingClientRect();
+        const rect = screen.getBoundingClientRect();
+        if (box.width && box.height) {
+          const copy = card.cloneNode(true);
+          copy.className += ' tunnel-card-flight';
+          copy.setAttribute('aria-hidden', 'true');
+          copy.tabIndex = -1;
+          copy.style.cssText += `left:${box.left}px;top:${box.top}px;width:${box.width}px;height:${box.height}px;transform:none;opacity:1;visibility:visible;z-index:110;--cover-ratio:${getComputedStyle(card).getPropertyValue('--cover-ratio') || 1.46}`;
+          document.body.append(copy);
+          screen.classList.add('is-opening');
+          const x = rect.left + rect.width * (compact.matches ? .5 : .33) - box.left - box.width / 2;
+          const y = Math.max(0, rect.top) + rect.height * (compact.matches ? .42 : .49) - box.top - box.height / 2;
+          const scale = Math.min(compact.matches ? 1.5 : 1.85, innerWidth * .74 / box.width, innerHeight * .65 / box.height);
+          try {
+            await copy.animate([
+              { transform: 'translate3d(0,0,0) scale(1)' },
+              { transform: `translate3d(${x}px,${y}px,0) scale(${scale})` }
+            ], { duration: 440, easing: 'cubic-bezier(.2,.72,.2,1)', fill: 'forwards' }).finished;
+          } finally {
+            copy.remove();
+            screen.classList.remove('is-opening');
+          }
+        }
+      }
+    } catch {
+      // A canceled visual transition still opens the gallery.
+    } finally {
+      opening = false;
+      trigger.dispatchEvent(new CustomEvent('portfolio:open-brand', {
+        bubbles: true,
+        detail: { brand: brand.name, trigger }
+      }));
+    }
+  }
+
+  open.addEventListener('click', () => openBrand(cards[current], brands[current], open));
 
   function scrollRange() {
     return Math.max(1, section.offsetHeight - screen.offsetHeight);
@@ -78,22 +122,22 @@
     lastFrame = time;
     const difference = target - position;
     position = motion.matches || Math.abs(difference) < .004 ? target :
-      position + difference * (1 - Math.exp(-elapsed / (drag?.horizontal ? 38 : 96)));
+      position + difference * (1 - Math.exp(-elapsed / (drag?.horizontal ? 44 : 128)));
     const index = Math.round(position);
     const width = stage.clientWidth;
     const height = stage.clientHeight;
     const moving = Math.abs(position - target) > .004;
-    stage.style.setProperty('--card-height', Math.max(75, Math.min(400, height * .85 - 52)) + 'px');
+    stage.style.setProperty('--card-height', Math.max(75, Math.min(340, height * (compact.matches ? .49 : .52))) + 'px');
     if (current !== index || !label.textContent) {
       current = index;
       label.textContent = brands[index].name;
+      counter.textContent = String(index + 1).padStart(2, '0') + ' / ' + String(cards.length).padStart(2, '0');
       prev.disabled = index === 0;
       next.disabled = index === cards.length - 1;
     }
     cards.forEach((card, i) => {
-      const offset = i - position;
-      const distance = Math.abs(offset);
-      const shown = motion.matches ? i === index : offset > -1.12 && offset < 9.4;
+      const offset = ((i - position + 1.7 + cards.length) % cards.length) - 1.7;
+      const shown = motion.matches ? i === index : offset > -1.7 && offset < 12;
       card.style.visibility = shown ? 'visible' : 'hidden';
       card.tabIndex = i === index ? 0 : -1;
       if (i === index) card.setAttribute('aria-current', 'true');
@@ -103,23 +147,28 @@
         card.style.transform = 'translate(-50%, -50%)';
         card.style.opacity = 1;
         card.style.zIndex = 20;
+        card.style.pointerEvents = '';
         return;
       }
-      const theta = offset * .91 + position * .3 - .7;
-      const diverge = 1 - Math.exp(-distance * 2.25);
-      const spread = compact.matches ? .94 : 1;
-      const perspective = 1 / (1 + distance * .4);
-      const x = Math.cos(theta) * width * .42 * spread * diverge;
-      const y = Math.sin(theta) * height * .36 * diverge - distance * 3;
-      const spin = Math.sin(theta) * 26 * diverge;
-      const tilt = Math.cos(theta) * 25 * diverge;
-      const bank = Math.sin(theta) * 16 * diverge;
-      const passed = offset < 0 ? Math.min(1, -offset * .94) : 0;
-      const scale = offset < 0 ? 1 + passed * .42 : perspective;
-      card.style.transform = `translate(-50%, -50%) translate3d(${x}px, ${y}px, 0) rotateZ(${bank}deg) rotateY(${spin}deg) rotateX(${tilt}deg) scale(${scale})`;
-      const fade = Math.min(1, Math.max(0, (9.4 - offset) / 1.7));
-      card.style.opacity = fade * Math.max(0, (1 - passed) * (1 - Math.max(0, distance - 1) * .082));
-      card.style.zIndex = i === index ? 25 : 20 - Math.round(distance * 2);
+
+      // Cards share a helical path. Progress moves the camera along its axis.
+      const angle = (compact.matches ? -2.23 : -2.65) - offset * .64;
+      const spread = 1 + Math.max(0, Math.min(offset, 6)) * .055;
+      const radiusX = width * (compact.matches ? .29 : .34) * spread;
+      const radiusY = height * .31 * spread;
+      const x = Math.cos(angle) * radiusX;
+      const y = Math.sin(angle) * radiusY;
+      const z = -offset * (compact.matches ? 174 : 148);
+      const yaw = -Math.cos(angle) * 28;
+      const pitch = Math.sin(angle) * 18;
+      const bank = Math.sin(angle + .6) * 19;
+      const nearFade = offset < 0 ? Math.max(0, 1 + offset / 1.15) : 1;
+      const farFade = Math.max(0, 1 - Math.max(0, offset - 4) / 8);
+      const opacity = nearFade * farFade;
+      card.style.transform = `translate3d(${x}px,${y}px,${z}px) translate(-50%,-50%) rotateZ(${bank}deg) rotateY(${yaw}deg) rotateX(${pitch}deg)`;
+      card.style.opacity = opacity;
+      card.style.pointerEvents = opacity > .28 ? '' : 'none';
+      card.style.zIndex = Math.round(50 - offset * 3);
     });
     if (moving && visible) queuePaint();
     if (focusCard && !moving) {
@@ -155,7 +204,7 @@
   });
 
   stage.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.pointerType !== 'touch') return;
+    if (!event.isPrimary || event.button !== 0 || opening) return;
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY, origin: target, horizontal: false };
   });
   stage.addEventListener('pointermove', event => {
@@ -193,7 +242,7 @@
   stage.addEventListener('lostpointercapture', finishDrag);
 
   window.addEventListener('scroll', () => {
-    if (!visible) return;
+    if (!visible || opening || gallery.open) return;
     readScroll();
     queuePaint();
   }, { passive: true });
