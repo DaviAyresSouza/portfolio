@@ -14,16 +14,13 @@
     ['Monteiro Barbearia', ['monteiro']],
     ['NazaKids', ['nazakids']],
     ['Casa das Crianças', ['feijoada-casa-criancas']],
-    ['Tramontina', ['brava-inox', 'tramontina-pressao']],
-    ['Betanin', ['betanin-mop']],
-    ['Oster', ['oster-fritadeira']],
-    ['Mimo', ['mimo-frigideiras']],
-    ['Leonora', ['leonora-pratos']]
+    ['Casa&Vida', ['brava-inox', 'tramontina-pressao', 'betanin-mop', 'oster-fritadeira', 'mimo-frigideiras', 'leonora-pratos']]
   ].map(([name, ids], cover) => ({
     name, cover, projects: ids.map(id => 'selecionado-' + id)
   }));
 
   const known = new Map(brands.flatMap(brand => brand.projects.map(id => [id, brand.name])));
+  const casaVidaBrands = new Set(['tramontina', 'bettanin', 'betanin', 'oster', 'mimo', 'leonora', 'casa e vida', 'casa & vida', 'casa&vida']);
   const unmatched = 'Marca a confirmar';
   const services = [
     ['Design e identidade', ['Identidades']],
@@ -35,6 +32,7 @@
   function brandOf(project) {
     if (known.has(project.id)) return known.get(project.id);
     const title = normalize(project.title).split(/\s[—–-]\s/)[0].trim();
+    if (casaVidaBrands.has(title)) return 'Casa&Vida';
     return brands.find(brand => normalize(brand.name) === title)?.name || unmatched;
   }
 

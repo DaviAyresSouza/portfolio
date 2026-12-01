@@ -1,0 +1,152 @@
+.ui-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  flex: 0 0 auto;
+  vertical-align: -.15em;
+  pointer-events: none;
+}
+
+.wordmark .ui-icon { color: #a8c952; }
+.menu-toggle { min-width: 44px; min-height: 44px; }
+.dialog-close .ui-icon { display: block; margin: auto; }
+.service-toggle .ui-icon:last-child, details[open] .service-toggle .ui-icon:first-child { display: none; }
+details[open] .service-toggle .ui-icon:last-child { display: inline-block; }
+details[open] .service-toggle { transform: none; }
+
+@media (hover: hover) and (pointer: fine) {
+  body {
+    --page-cursor: url('assets/cursor-light.svg') 3 2;
+    --page-pointer: url('assets/cursor-light-pointer.svg') 10 3;
+    cursor: var(--page-cursor), auto;
+  }
+
+  [data-theme="light"], .nav-light-surface, .project-dialog, .form-dialog, .browse-dialog {
+    --page-cursor: url('assets/cursor-dark.svg') 3 2;
+    --page-pointer: url('assets/cursor-dark-pointer.svg') 10 3;
+    cursor: var(--page-cursor), auto;
+  }
+
+  .browse-dialog.tunnel-detail {
+    --page-cursor: url('assets/cursor-light.svg') 3 2;
+    --page-pointer: url('assets/cursor-light-pointer.svg') 10 3;
+  }
+
+  a, button, summary, .filters button, .menu-toggle, .reel-arrow,
+  .browse-choice, .tunnel-controls button, .solid-button, .manage-actions label {
+    cursor: var(--page-pointer), pointer;
+  }
+
+  button:disabled, .tunnel-controls button:disabled, .browse-choice:disabled {
+    cursor: var(--page-cursor), default;
+  }
+
+  input, textarea { cursor: text; }
+}
+
+.loader {
+  display: none;
+  overflow: hidden;
+  background: transparent;
+  animation: none;
+}
+
+.intro-pending .loader, .intro-revealing .loader { display: grid; }
+
+.intro-panel {
+  position: absolute;
+  inset: 0 50% 0 0;
+  background: #0c0e11;
+}
+
+.intro-panel-right { inset: 0 0 0 50%; background: #101218; }
+.loader > .intro-name {
+  position: relative;
+  align-self: center;
+  justify-self: center;
+  z-index: 1;
+  font-size: clamp(3rem, 12vw, 12rem);
+  line-height: 1;
+  letter-spacing: -.07em;
+  text-align: center;
+  color: #f2f6ff;
+  animation: intro-neon 1.05s ease both;
+}
+
+.intro-progress {
+  position: absolute;
+  bottom: 12%;
+  left: 37%;
+  width: 26%;
+  height: 1px;
+  background: #dbe9ff9c;
+  transform-origin: left;
+  animation: intro-progress 1.05s var(--ease) both;
+}
+
+.intro-revealing .intro-name, .intro-revealing .intro-progress { animation: intro-text-out .37s ease both; }
+.intro-revealing .intro-panel { animation: intro-slide 1s cubic-bezier(.72,0,.23,1) both; }
+.intro-revealing .intro-panel-right { animation-delay: .1s; }
+
+.intro-pending .hero-photo, .intro-pending .hero-title, .intro-pending .hero-bottom { opacity: 0; }
+.intro-revealing .hero-photo { animation: intro-portrait .98s .1s ease-out both; }
+.intro-revealing .hero-title h1 > span { animation: intro-hero-title .85s .54s var(--ease) both; }
+.intro-revealing .hero-title h1 > span + span { animation-delay: .72s; }
+.intro-revealing .hero-bottom { animation: intro-hero-title .65s .99s var(--ease) both; }
+
+@keyframes intro-neon {
+  0% { opacity: 0; filter: blur(9px); }
+  28%, 62% { opacity: .87; filter: blur(.4px); text-shadow: 0 0 .15em #a7ccfc; }
+  39% { opacity: .64; filter: blur(1.3px); }
+  50%, 100% { opacity: 1; filter: none; text-shadow: 0 0 .24em #9ec7ff82; }
+}
+@keyframes intro-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes intro-text-out { to { opacity: 0; filter: blur(5px); transform: translateY(18px); } }
+@keyframes intro-slide { to { transform: translateY(102%); } }
+@keyframes intro-portrait { from { opacity: 0; transform: translateY(-2.5%) scale(1.025); } to { opacity: 1; transform: none; } }
+@keyframes intro-hero-title { from { opacity: 0; filter: blur(7px); translate: 0 .18em; } to { opacity: 1; filter: none; translate: 0 0; } }
+
+.creative-selection .project-grid { align-items: start; row-gap: clamp(1.5rem, 4vw, 3rem); }
+.creative-selection .project-card { padding-top: 0; perspective: 850px; }
+.creative-selection .project-cover {
+  aspect-ratio: var(--creative-ratio, 1.4);
+  border-radius: 14px;
+  box-shadow: 0 3px 5px #161c251c, 0 16px 32px #161c2528;
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform .22s ease-out, box-shadow .22s ease-out;
+}
+.creative-selection .project-cover img, .creative-selection .project-cover video { object-fit: contain; }
+.creative-selection .project-button:hover .project-cover > :first-child { transform: none; }
+
+@media (hover: hover) and (pointer: fine) {
+  .creative-selection .project-button:hover .project-cover { box-shadow: 0 5px 10px #161c2530, 0 20px 36px #161c253b; }
+}
+
+@media (max-width: 700px) {
+  .section-kicker, .eyebrow, .hero-top, .hero-index { font-size: .75rem; line-height: 1.5; }
+  .hero-top { gap: .75rem; }
+  .hero-side, .hero-bottom p, .hero-cta, .underlink,
+  .about-copy > p:not(.eyebrow), .accordions details p, .contact-grid p, .bow-copy > p,
+  .tunnel-instruction, .reel-current, .form-dialog > p, .browse-choice { font-size: 1rem; line-height: 1.5; }
+  .tunnel-position, .tunnel-card-count, .project-caption p, .about-details > span,
+  .about-details strong, .image-caption, .service-tags span, .reel-header p, .reel-current span,
+  .contact-note, .form-dialog label, footer p, footer a { font-size: .875rem; line-height: 1.4; }
+  .creative-selection .project-caption h3, .browse-project-grid .project-caption h3 { font-size: 1.0625rem; line-height: 1.22; overflow-wrap: anywhere; }
+  .creative-selection .project-caption p { color: #414a55; }
+  .tunnel-card-title { font-size: 1rem; }
+  .tunnel-card.is-portrait .tunnel-card-count { font-size: .8rem; }
+  .accordions summary { font-size: 1.125rem; }
+  .reel-card mark { font-size: .9rem; line-height: 1.1; }
+  .form-dialog input, .form-dialog textarea, .form-dialog select { font-size: 1rem; }
+  .browse-dialog .dialog-close, .project-dialog .dialog-close, .form-dialog .dialog-close { min-width: 44px; min-height: 44px; }
+}
+
+@media (max-width: 360px) {
+  .creative-selection .project-grid { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader, .intro-pending .loader, .intro-revealing .loader { display: none; }
+  .intro-pending .hero-photo, .intro-pending .hero-title, .intro-pending .hero-bottom { opacity: 1; }
+  .creative-selection .project-cover { transform: none; }
+}

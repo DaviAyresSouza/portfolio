@@ -15,11 +15,11 @@ let panelUnlocked=false, panelBusy=false, editingProject=null, cloud=null;
 let userProjects=[],activeProject=null,slideIndex=0,lastProjectButton=null;
 function artMarkup(type,slide=0){
  if(type==='forma')return `<div class="art art-forma" style="${slide===1?'background:#263b2d;color:#e2e7d4':slide===2?'background:#ebe9df':''}"><small>ESTUDO DE IDENTIDADE / 2026</small><div class="forma-mark" style="${slide===1?'border-color:#c9cfb8':''}"></div><div class="forma-word">forma</div><div class="bottom-line"><small>${['NATURAL POR ESSÊNCIA.','UM SISTEMA. MUITAS FORMAS.','DO CONCEITO AO DETALHE.'][slide%3]}</small><div class="mini-card">f.</div></div></div>`;
- if(type==='post')return '<div class="art art-post"><small>EXPERIMENTO VISUAL / SOCIAL</small><div class="sticker">↗</div><h3>MAIS<br>QUE UM<br>POST.</h3><div class="bottom-line"><span>UMA IDEIA QUE FICA.</span><span>01 — 01</span></div></div>';
- if(type==='carousel')return `<div class="art art-carousel"><div class="sheet"><span>CONTEÚDO COM INTENÇÃO</span><h3>${['Não é só<br>sobre<br>aparecer.','É sobre<br>fazer<br>sentido.','E criar<br>conexões<br>de verdade.'][slide%3]}</h3><b>${slide===2?'✳':'↗'}</b><span>DESLIZE PARA CONTINUAR &nbsp; 0${slide+1}/03</span></div></div>`;
- if(type==='digital')return '<div class="art art-digital"><div class="browser-art"><div class="browser-dots">••• <span style="float:right;letter-spacing:0">studio — digital</span></div><div class="digital-orb"></div><h3>Menos ruído.<br>Mais<br>presença.</h3><small>ESTUDO DE EXPERIÊNCIA DIGITAL &nbsp; ↗</small></div></div>';
+ if(type==='post')return '<div class="art art-post"><small>EXPERIMENTO VISUAL / SOCIAL</small><div class="sticker"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#external"></use></svg></div><h3>MAIS<br>QUE UM<br>POST.</h3><div class="bottom-line"><span>UMA IDEIA QUE FICA.</span><span>01 — 01</span></div></div>';
+ if(type==='carousel')return `<div class="art art-carousel"><div class="sheet"><span>CONTEÚDO COM INTENÇÃO</span><h3>${['Não é só<br>sobre<br>aparecer.','É sobre<br>fazer<br>sentido.','E criar<br>conexões<br>de verdade.'][slide%3]}</h3><b>${slide===2?'<svg class="ui-icon" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#star"></use></svg>':'<svg class="ui-icon" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#external"></use></svg>'}</b><span>DESLIZE PARA CONTINUAR &nbsp; 0${slide+1}/03</span></div></div>`;
+ if(type==='digital')return '<div class="art art-digital"><div class="browser-art"><div class="browser-dots">••• <span style="float:right;letter-spacing:0">studio — digital</span></div><div class="digital-orb"></div><h3>Menos ruído.<br>Mais<br>presença.</h3><small>ESTUDO DE EXPERIÊNCIA DIGITAL &nbsp; <svg class="ui-icon" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#external"></use></svg></small></div></div>';
  if(type==='editorial')return '<div class="art art-editorial"><small>ESTUDO EDITORIAL — VOL. 01</small><div><div class="editorial-rule"></div><h3>entre<br>formas.</h3></div><p>Um exercício sobre espaço, equilíbrio e as possibilidades da palavra.</p><div class="editorial-circle"></div></div>';
- return '<div class="film-cover"><img src="assets/portrait-warm.webp" alt="Retrato de Davi em iluminação cinematográfica" loading="lazy"><div class="film-overlay"><span>▷</span><h3>Um olhar<br>em movimento.</h3><small>PRÉVIA DEMONSTRATIVA / 06 SEGUNDOS</small></div></div>';
+ return '<div class="film-cover"><img src="assets/portrait-warm.webp" alt="Retrato de Davi em iluminação cinematográfica" loading="lazy"><div class="film-overlay"><span><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#play"></use></svg></span><h3>Um olhar<br>em movimento.</h3><small>PRÉVIA DEMONSTRATIVA / 06 SEGUNDOS</small></div></div>';
 }
 function currentProjects(){
  const published=userProjects.filter(p=>p.published);
@@ -31,7 +31,7 @@ function mediaCover(p){
  if(!p.media)return artMarkup(p.art);
  const m=p.media[0];if(!m||!m.data)return '<div class="media-placeholder">Prévia indisponível</div>';
  if(m.poster)return `<img src="${esc(m.poster)}" alt="${esc(p.title)}" loading="lazy">`;
- if(m.type==='application/pdf')return '<div class="media-placeholder"><span>PDF</span><strong>'+esc(p.title)+'</strong><small>Explore o projeto ↗</small></div>';
+ if(m.type==='application/pdf')return '<div class="media-placeholder"><span>PDF</span><strong>'+esc(p.title)+'</strong><small>Explore o projeto <svg class="ui-icon" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#external"></use></svg></small></div>';
  return m.type.startsWith('video/')?`<video src="${esc(m.data)}" preload="metadata" muted playsinline aria-label="Prévia de ${esc(p.title)}"></video>`:`<img src="${esc(m.data)}" alt="${esc(p.title)}" loading="lazy">`;
 }
 function projectCard(project) {
@@ -39,6 +39,17 @@ function projectCard(project) {
  card.className = 'project-card';
  card.innerHTML = `<button type="button" class="project-button" aria-label="Abrir projeto: ${esc(project.title)}"><div class="project-cover">${mediaCover(project)}</div><div class="project-caption"><div><h3>${esc(project.title)}</h3><p>${esc(project.category)}</p></div></div></button>`;
  const button = card.querySelector('button');
+ const cover = card.querySelector('.project-cover');
+ const media = cover.querySelector('img, video');
+ if (media) {
+  const fit = () => {
+   const width = media.naturalWidth || media.videoWidth;
+   const height = media.naturalHeight || media.videoHeight;
+   if (width && height) cover.style.setProperty('--creative-ratio', width + ' / ' + height);
+  };
+  media.addEventListener(media.tagName === 'IMG' ? 'load' : 'loadedmetadata', fit, { once: true });
+  fit();
+ }
  button.addEventListener('click', () => viewProject(project, button));
  return card;
 }
@@ -53,7 +64,21 @@ function renderProjects() {
   .map(id => all.find(project => project.id === 'selecionado-' + id))
   .filter(Boolean);
  const selection = featured.length ? featured : all.slice(0, 6);
- $('#project-grid').replaceChildren(...selection.map(projectCard));
+ $('#project-grid').replaceChildren(...selection.map(project => {
+  const card = projectCard(project);
+  if (matchMedia('(hover:hover) and (pointer:fine)').matches && !reduce) {
+   card.addEventListener('pointermove', event => {
+    const bounds = card.getBoundingClientRect();
+    card.style.setProperty('--tilt-x', (0.5 - (event.clientY - bounds.top) / bounds.height) * 7 + 'deg');
+    card.style.setProperty('--tilt-y', ((event.clientX - bounds.left) / bounds.width - 0.5) * 8 + 'deg');
+   });
+   card.addEventListener('pointerleave', () => {
+    card.style.removeProperty('--tilt-x');
+    card.style.removeProperty('--tilt-y');
+   });
+  }
+  return card;
+ }));
  $('.nav sup').textContent = String(all.length).padStart(2, '0');
  browseProjects.refresh();
  window.ScrollTrigger?.refresh();
@@ -246,8 +271,7 @@ window.addEventListener('blur',resetWave);waveMedia.addEventListener('change',re
 // Movimento: os ritmos, o blur e a resposta ao scroll seguem a linguagem da Bow.
 let mx=0,my=0,cx=0,cy=0;document.addEventListener('pointermove',e=>{mx=e.clientX+18;my=e.clientY+18},{passive:true});if(matchMedia('(pointer:fine)').matches&&!reduce){const move=()=>{cx+=(mx-cx)*.22;cy+=(my-cy)*.22;$('.cursor-tag').style.transform=`translate3d(${cx}px,${cy}px,0)`;requestAnimationFrame(move)};move()}
 function updateProgress(){$('.nav').classList.toggle('scrolled',scrollY>100);const max=document.documentElement.scrollHeight-innerHeight;$('.scroll-track span').style.height=(max?scrollY/max*100:0)+'%'}window.addEventListener('scroll',updateProgress,{passive:true});
-let count=0;const countTimer=setInterval(()=>{count=Math.min(100,count+Math.ceil(Math.random()*10));$('#load-count').textContent=count+'%';if(count===100)clearInterval(countTimer)},70);setTimeout(()=>{$('.loader').remove();clearInterval(countTimer)},2300);
-function animate(){if(!window.gsap||reduce)return;const g=gsap;if(window.ScrollTrigger)g.registerPlugin(ScrollTrigger);g.from('.hero-title h1>span',{yPercent:30,rotationX:-25,opacity:0,filter:'blur(14px)',duration:1,stagger:.12,ease:'power4.out',delay:1.45,clearProps:'transform,opacity,filter'});g.from('.hero-photo img',{scale:1.08,opacity:0,duration:1.6,ease:'power3.out',delay:.9});g.from('.hero-bottom>*',{y:25,opacity:0,duration:.8,stagger:.08,delay:1.9,clearProps:'all'});if(window.ScrollTrigger){g.to('.hero-title',{yPercent:-15,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});g.to('.hero-photo img',{yPercent:12,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});$$('h2.reveal').forEach(el=>{const nodes=[...el.childNodes];function split(node){if(node.nodeType===3){const fragment=document.createDocumentFragment();node.textContent.split(/(\s+)/).forEach(word=>{if(!word.trim())fragment.append(document.createTextNode(word));else{const span=document.createElement('span');span.className='blur-word';span.textContent=word;fragment.append(span)}});node.replaceWith(fragment)}else if(node.nodeType===1&&node.tagName!=='BR') [...node.childNodes].forEach(split)}nodes.forEach(split);g.fromTo($$('.blur-word',el),{y:30,opacity:0,filter:'blur(10px)'},{y:0,opacity:1,filter:'blur(0px)',duration:.7,stagger:.055,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 92%',toggleActions:'play none none reverse'}})});$$('.about-visual').forEach(el=>g.from(el,{y:45,scale:.975,opacity:0,duration:1.05,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 90%',toggleActions:'play none none reverse'}}));}if(matchMedia('(pointer:fine)').matches)$$('.magnetic').forEach(b=>{b.addEventListener('mousemove',e=>{const r=b.getBoundingClientRect();g.to(b,{x:(e.clientX-r.left-r.width/2)*.1,y:(e.clientY-r.top-r.height/2)*.14,duration:.35,ease:'power3.out'})});b.addEventListener('mouseleave',()=>g.to(b,{x:0,y:0,duration:.6,ease:'power3.out'}))})}
+function animate(){if(!window.gsap||reduce)return;const g=gsap;if(window.ScrollTrigger)g.registerPlugin(ScrollTrigger);if(window.ScrollTrigger){g.to('.hero-title',{yPercent:-15,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});g.to('.hero-photo img',{yPercent:12,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});$$('h2.reveal').forEach(el=>{const nodes=[...el.childNodes];function split(node){if(node.nodeType===3){const fragment=document.createDocumentFragment();node.textContent.split(/(\s+)/).forEach(word=>{if(!word.trim())fragment.append(document.createTextNode(word));else{const span=document.createElement('span');span.className='blur-word';span.textContent=word;fragment.append(span)}});node.replaceWith(fragment)}else if(node.nodeType===1&&node.tagName!=='BR') [...node.childNodes].forEach(split)}nodes.forEach(split);g.fromTo($$('.blur-word',el),{y:30,opacity:0,filter:'blur(10px)'},{y:0,opacity:1,filter:'blur(0px)',duration:.7,stagger:.055,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 92%',toggleActions:'play none none reverse'}})});$$('.about-visual').forEach(el=>g.from(el,{y:45,scale:.975,opacity:0,duration:1.05,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 90%',toggleActions:'play none none reverse'}}));}if(matchMedia('(pointer:fine)').matches)$$('.magnetic').forEach(b=>{b.addEventListener('mousemove',e=>{const r=b.getBoundingClientRect();g.to(b,{x:(e.clientX-r.left-r.width/2)*.1,y:(e.clientY-r.top-r.height/2)*.14,duration:.35,ease:'power3.out'})});b.addEventListener('mouseleave',()=>g.to(b,{x:0,y:0,duration:.6,ease:'power3.out'}))})}
 animate();document.fonts?.ready.then(()=>window.ScrollTrigger?.refresh());
 // O símbolo original da Bow é reservado à seção da agência.
 function initBow3D(){if(!window.THREE||!window.BOW_SYMBOL)return;const T=THREE,canvas=$('#bow-canvas'),wrap=canvas.parentElement;let renderer;try{renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true})}catch{canvas.hidden=true;$('.bow-3d>span').textContent='BOW STUDIO · DESIGN & ESTRATÉGIA';return}renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputEncoding=T.sRGBEncoding;const scene=new T.Scene(),camera=new T.PerspectiveCamera(35,1,.1,100);camera.position.z=11;const points=window.BOW_SYMBOL;let xs=[],ys=[];points.forEach(p=>p.forEach(([x,y])=>{xs.push(x);ys.push(y)}));const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),k=5/(x1-x0);const shapes=points.map(p=>{const s=new T.Shape();p.forEach(([x,y],i)=>{const a=(x-(x0+x1)/2)*k,b=-(y-(y0+y1)/2)*k;i?s.lineTo(a,b):s.moveTo(a,b)});return s});const geo=new T.ExtrudeGeometry(shapes,{depth:.45,bevelEnabled:true,bevelThickness:.045,bevelSize:.035,bevelSegments:4,curveSegments:1});geo.translate(0,0,-.225);const material=new T.MeshStandardMaterial({color:0xaeb5bf,metalness:.65,roughness:.22});const mesh=new T.Mesh(geo,material);const tilt=new T.Group(),spin=new T.Group();tilt.rotation.z=Math.PI/4;tilt.add(mesh);spin.add(tilt);spin.rotation.x=.17;scene.add(spin);scene.add(new T.HemisphereLight(0xffffff,0x303040,1.3));const light=new T.DirectionalLight(0xffffff,2);light.position.set(-4,5,7);scene.add(light);const rim=new T.DirectionalLight(0x7b8fbf,1.5);rim.position.set(5,-2,-3);scene.add(rim);function resize(){const w=wrap.clientWidth,h=wrap.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();spin.scale.setScalar(w<h?.75:1)}new ResizeObserver(resize).observe(wrap);resize();let drag=false,last=0,velocity=0,visible=true;canvas.onpointerdown=e=>{drag=true;last=e.clientX;canvas.setPointerCapture(e.pointerId)};canvas.onpointermove=e=>{if(drag){velocity=(e.clientX-last)*.008;spin.rotation.y+=velocity;last=e.clientX}};canvas.onpointerup=canvas.onpointercancel=()=>{drag=false};new IntersectionObserver(([e])=>visible=e.isIntersecting).observe(wrap);let prev=0;function loop(time){requestAnimationFrame(loop);const dt=Math.min((time-prev)/1000,.05);prev=time;if(!visible||document.hidden)return;if(!drag&&!reduce){spin.rotation.y+=dt*.55+velocity;velocity*=.93;spin.position.y=Math.sin(time*.0009)*.07}renderer.render(scene,camera)}requestAnimationFrame(loop);wrap.classList.add('ready')}
