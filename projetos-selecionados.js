@@ -764,8 +764,8 @@ window.PORTFOLIO_SELECTED_PROJECTS = [
     "media": [
       {
         "type": "application/pdf",
-        "data": "assets/trabalhos/wenzel-brandbook.pdf",
-        "poster": "assets/trabalhos/wenzel-brandbook-capa.webp"
+        "data": "assets/trabalhos/wenzel-brandbook.pdf?v=20261201-2",
+        "poster": "assets/trabalhos/wenzel-brandbook-capa.webp?v=20261201-2"
       }
     ]
   }

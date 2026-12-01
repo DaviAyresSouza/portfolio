@@ -27,6 +27,7 @@
   let frame = 0;
   const orbit = { angle: 0 };
   let orbitTween;
+  const metal = window.createCardMetal();
 
   const cards = brands.map(brand => {
     const button = document.createElement('button');
@@ -60,10 +61,10 @@
       if (motion.matches) return;
       button.classList.toggle('is-metal-hover', active);
       window.gsap?.to(hover, {
-        scale: active ? 1.13 : 1,
+        scale: active ? 1.065 : 1,
         lift: active ? 1 : 0,
         duration: active ? .52 : .35,
-        ease: active ? 'back.out(1.5)' : 'power2.out',
+        ease: 'power2.out',
         overwrite: true,
         onUpdate: queuePaint
       });
@@ -72,11 +73,13 @@
       if (event.pointerType === 'touch' || motion.matches || drag?.horizontal) return;
       const bounds = image.getBoundingClientRect();
       if (!bounds.width || !bounds.height) return;
-      const x = Math.max(0, Math.min(100, (event.clientX - bounds.left) / bounds.width * 100));
-      const y = Math.max(0, Math.min(100, (event.clientY - bounds.top) / bounds.height * 100));
-      reflection.style.setProperty('--metal-x', x + '%');
-      reflection.style.setProperty('--metal-y', y + '%');
-      reflection.style.setProperty('--metal-angle', (x - y) * .38 + 'deg');
+      const x = Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width));
+      const y = Math.max(0, Math.min(1, (event.clientY - bounds.top) / bounds.height));
+      if (!metal.move(reflection, x, y)) {
+        reflection.style.setProperty('--metal-x', x * 100 + '%');
+        reflection.style.setProperty('--metal-y', y * 100 + '%');
+        reflection.classList.add('metal-fallback');
+      }
     }
     button.addEventListener('pointerenter', event => {
       if (event.pointerType === 'touch') return;
@@ -84,7 +87,10 @@
       animateHover(true);
     });
     button.addEventListener('pointermove', moveReflection, { passive: true });
-    button.addEventListener('pointerleave', () => animateHover(false));
+    button.addEventListener('pointerleave', () => {
+      animateHover(false);
+      metal.leave(reflection);
+    });
     button.addEventListener('click', event => {
       if (!event.detail || performance.now() >= ignoreClickUntil) openBrand(button, brand, button);
     });
@@ -287,6 +293,7 @@
       orbit.angle = 0;
       cards.forEach(card => {
         card.classList.remove('is-metal-hover');
+        metal.leave(card.querySelector('.tunnel-metal-reflection'));
         window.gsap.killTweensOf(card.hoverShape);
         window.gsap.set(card.hoverShape, { scale: 1, lift: 0 });
       });

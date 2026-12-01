@@ -156,12 +156,16 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  border-radius: inherit;
-  opacity: 0;
   mask-image: var(--metal-art);
   mask-size: 100% 100%;
   mask-mode: luminance;
-  transition: opacity .2s ease;
+  pointer-events: none;
+}
+
+.tunnel-metal-reflection canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .is-project-preview .tunnel-metal-reflection {
@@ -170,21 +174,9 @@
   mask-composite: exclude;
 }
 
-.tunnel-card.is-metal-hover .tunnel-metal-reflection { opacity: .94; }
-
-.tunnel-card.is-metal-hover .tunnel-metal-reflection::after {
-  content: '';
-  position: absolute;
-  width: 185%;
-  height: 185%;
-  left: var(--metal-x, 50%);
-  top: var(--metal-y, 50%);
-  transform: translate(-50%, -50%) rotate(var(--metal-angle, 0deg));
-  background:
-    radial-gradient(ellipse 25% 12% at 50% 50%, #0b0d18 36%, #1d2334 45%, #e9bd80 48%, #fff 51%, #abc7ff 55%, transparent 70%),
-    radial-gradient(ellipse 17% 15% at 39% 65%, #080b14 40%, #414864 49%, #f5dfbc 55%, #e3f0ff 59%, transparent 72%),
-    radial-gradient(ellipse 30% 20% at 65% 36%, #fafdff 3%, #b9cce6 27%, #272b42 50%, transparent 71%);
-  filter: url(#tunnel-metal-flow);
+.tunnel-card.is-metal-hover .metal-fallback {
+  background: radial-gradient(ellipse 42% 28% at var(--metal-x, 50%) var(--metal-y, 50%),
+    #101521 33%, #606e91 52%, #fff 60%, #9ab0e6 67%, transparent 85%);
 }
 
 .tunnel-footer {
