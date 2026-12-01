@@ -78,8 +78,8 @@
     button.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch') animateHover(true); });
     button.addEventListener('pointerleave', () => animateHover(false));
     button.addEventListener('blur', () => animateHover(false));
-    button.addEventListener('click', () => {
-      if (performance.now() >= ignoreClickUntil) openBrand(button, brand, button);
+    button.addEventListener('click', event => {
+      if (!event.detail || performance.now() >= ignoreClickUntil) openBrand(button, brand, button);
     });
     stage.append(button);
     return button;
@@ -143,7 +143,7 @@
     lastFrame = time;
     const difference = target - position;
     position = motion.matches || Math.abs(difference) < .004 ? target :
-      position + difference * (1 - Math.exp(-elapsed / (drag?.horizontal ? 44 : 128)));
+      position + difference * (1 - Math.exp(-elapsed / (drag?.horizontal ? 94 : 235)));
     const index = Math.round(position);
     const width = stage.clientWidth;
     const height = stage.clientHeight;
@@ -240,7 +240,7 @@
       stage.setPointerCapture(event.pointerId);
     }
     if (!motion.matches) {
-      target = clamp(drag.origin - dx / Math.max(105, stage.clientWidth * .42));
+      target = clamp(drag.origin - dx / Math.max(150, stage.clientWidth * .62));
       queuePaint();
     }
   });
@@ -260,9 +260,11 @@
     navigate(destination);
   }
 
-  stage.addEventListener('pointerup', finishDrag);
-  stage.addEventListener('pointercancel', finishDrag);
-  stage.addEventListener('lostpointercapture', finishDrag);
+  window.addEventListener('pointerup', finishDrag);
+  window.addEventListener('pointercancel', finishDrag);
+  stage.addEventListener('lostpointercapture', event => {
+    if (event.target === stage) finishDrag(event);
+  });
 
   window.addEventListener('scroll', () => {
     if (!visible || opening || gallery.open) return;

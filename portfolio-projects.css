@@ -1,7 +1,7 @@
 .brand-tunnel {
   position: relative;
   scroll-margin-top: -84px;
-  height: calc(100svh + clamp(1120px, 165vh, 1900px));
+  height: calc(100svh + clamp(1450px, 210vh, 2450px));
   background: #08090b;
   color: var(--paper);
 }
@@ -100,7 +100,7 @@
 
 .tunnel-stage {
   --card-max-width: min(35vw, 420px);
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
   position: relative;
   z-index: 1;
   min-height: 0;
@@ -397,7 +397,7 @@
 body:has(#browse-dialog[open]) { overflow: hidden; }
 
 @media (max-width: 700px) {
-  .brand-tunnel { height: calc(100svh + 1070px); }
+  .brand-tunnel { height: calc(100svh + 1320px); }
   .tunnel-stage { --card-max-width: min(64vw, 340px); perspective: 750px; }
   .tunnel-light { top: 52%; }
   .tunnel-instruction { max-width: 32ch; }

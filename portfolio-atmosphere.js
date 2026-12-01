@@ -31,12 +31,27 @@
   const gsap = window.gsap;
   if (!gsap) return;
   gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-    document.querySelectorAll('.hero-bloom span').forEach((layer, index) => {
-      gsap.to(layer, {
-        xPercent: index === 1 ? 15 : -11, yPercent: index % 2 ? -14 : 12,
-        rotation: index === 1 ? 9 : -8, scale: 1.15,
-        duration: 12 + index * 3, ease: 'sine.inOut', yoyo: true, repeat: -1,
-        ...(window.ScrollTrigger ? { scrollTrigger: { trigger: '.hero', start: 'top bottom', end: 'bottom top', toggleActions: 'play pause resume pause' } } : {})
+    document.querySelectorAll('.portrait-bloom').forEach(surface => {
+      const section = surface.closest('section');
+      Array.from(surface.children).forEach((layer, index) => {
+        gsap.to(layer, {
+          xPercent: index === 1 ? 15 : -11,
+          yPercent: index === 1 ? -14 : 12,
+          rotation: index === 1 ? 9 : -8,
+          scale: 1.15,
+          duration: 12 + index * 3,
+          ease: 'sine.inOut',
+          yoyo: true,
+          repeat: -1,
+          ...(window.ScrollTrigger ? {
+            scrollTrigger: {
+              trigger: section,
+              start: 'top bottom',
+              end: 'bottom top',
+              toggleActions: 'play pause resume pause'
+            }
+          } : {})
+        });
       });
     });
     if (!window.ScrollTrigger) return;
