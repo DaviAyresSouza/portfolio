@@ -10,7 +10,8 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   let active = 0;
   let visible = false;
-  let preview;
+  let activePlayer;
+  let resume = true;
   let frame = 0;
   let dragStart;
   let ignoreClickUntil = 0;
@@ -19,9 +20,12 @@
   let lastFrame = 0;
 
   const cards = projects.map((project, index) => {
+    const card = document.createElement('div');
+    card.className = 'reel-card';
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'reel-card';
+    button.className = 'reel-select';
+    button.setAttribute('aria-label', 'Selecionar: ' + project.title);
     const image = new Image();
     image.alt = '';
     image.draggable = false;
@@ -29,40 +33,33 @@
     image.src = project.media[0].poster;
     const title = document.createElement('mark');
     title.textContent = project.title;
-    button.append(image, title);
+    card.append(image, title, button);
     button.addEventListener('click', () => {
       if (performance.now() < ignoreClickUntil) return;
-      if (index === active) {
-        reel.dispatchEvent(new CustomEvent('portfolio:open-video', { bubbles: true, detail: { id: project.id, trigger: button } }));
-        return;
-      }
       select(index);
     });
-    stage.append(button);
-    return button;
+    stage.append(card);
+    return card;
   });
 
   function syncPreview() {
-    if (visible && !reduce.matches && !document.hidden && !document.querySelector('dialog[open]')) {
-      const card = cards[active];
-      if (preview?.parentElement === card) {
-        preview.play().catch(() => {});
-        return;
+    const playingArea = visible && !document.hidden && !document.querySelector('dialog[open]');
+    if (!playingArea) {
+      if (activePlayer?.video && !activePlayer.video.paused) {
+        resume = true;
+        activePlayer.video.pause();
       }
-      preview?.remove();
-      const video = document.createElement('video');
-      video.muted = true;
-      video.loop = true;
-      video.playsInline = true;
-      video.setAttribute('aria-hidden', 'true');
-      video.preload = 'none';
-      video.src = projects[active].media[0].data;
-      video.addEventListener('playing', () => video.classList.add('is-playing'), { once: true });
-      card.insertBefore(video, card.lastChild);
-      preview = video;
-      video.play().catch(() => {});
-    } else {
-      preview?.pause();
+      return;
+    }
+    if (!activePlayer) {
+      const project = projects[active];
+      activePlayer = window.createInlineVideo(project.media[0], project.title);
+      cards[active].append(activePlayer.node);
+      resume = !reduce.matches;
+    }
+    if (resume) {
+      resume = false;
+      activePlayer.video.play().catch(() => {});
     }
   }
 
@@ -102,8 +99,9 @@
   function render() {
     cards.forEach((card, index) => {
       card.classList.toggle('is-current', index === active);
-      card.tabIndex = index === active ? 0 : -1;
-      card.setAttribute('aria-label', (index === active ? 'Assistir: ' : 'Selecionar: ') + projects[index].title);
+      const button = card.querySelector('.reel-select');
+      button.hidden = index === active;
+      button.tabIndex = -1;
     });
     const counter = document.createElement('span');
     counter.textContent = String(active + 1).padStart(2, '0') + ' / ' + String(cards.length).padStart(2, '0');
@@ -115,6 +113,8 @@
     const delta = wrap(index - active);
     if (!delta) return;
     target += delta;
+    activePlayer?.dispose();
+    activePlayer = undefined;
     active = (index + cards.length) % cards.length;
     render();
     if (!frame) frame = requestAnimationFrame(paint);
@@ -123,13 +123,13 @@
   reel.querySelector('[data-reel-prev]').addEventListener('click', () => select(active - 1));
   reel.querySelector('[data-reel-next]').addEventListener('click', () => select(active + 1));
   reel.addEventListener('keydown', event => {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    if (event.target.closest('video, input, .inline-video') || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
     event.preventDefault();
     select(active + (event.key === 'ArrowRight' ? 1 : -1));
-    if (stage.contains(document.activeElement)) cards[active].focus({ preventScroll: true });
+
   });
   stage.addEventListener('pointerdown', event => {
-    dragStart = event.pointerType === 'touch' ? { x: event.clientX, y: event.clientY } : null;
+    dragStart = event.pointerType === 'touch' && !event.target.closest('.inline-video') ? { x: event.clientX, y: event.clientY } : null;
   });
   stage.addEventListener('pointercancel', () => { dragStart = null; });
   stage.addEventListener('pointerup', event => {

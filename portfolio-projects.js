@@ -45,6 +45,7 @@
     const browse = document.getElementById('browse-projects');
     let trigger;
     let views = [];
+    let disposeViewer = () => {};
 
     function choice(label, count, action) {
       const button = document.createElement('button');
@@ -62,9 +63,17 @@
     function render(focus = true) {
       const view = views.at(-1);
       const projects = currentProjects();
-      back.hidden = views.length < 2;
+      disposeViewer();
+      back.hidden = views.length < 2 && !view.tunnel;
+      dialog.classList.toggle('is-viewing-project', Boolean(view.project));
       choices.className = '';
-      if (view.brand) {
+      if (view.project) {
+        title.textContent = view.project.title;
+        disposeViewer = window.mountPortfolioViewer(choices, view.project);
+        if (window.gsap && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          window.gsap.from(choices, { x: 52, opacity: 0, duration: .38, ease: 'power3.out', clearProps: 'transform,opacity' });
+        }
+      } else if (view.brand) {
         title.textContent = view.brand;
         const matches = projects.filter(project => brandOf(project) === view.brand &&
           (!view.categories || view.categories.includes(project.category)));
@@ -137,14 +146,36 @@
 
     browse.addEventListener('click', () => open({}, browse));
     back.addEventListener('click', () => {
+      if (views.length < 2) {
+        dialog.close();
+        return;
+      }
       views.pop();
       render();
     });
-    dialog.addEventListener('close', () => trigger?.focus({ preventScroll: true }));
+    dialog.addEventListener('close', () => {
+      disposeViewer();
+      dialog.classList.remove('is-viewing-project');
+      trigger?.focus({ preventScroll: true });
+    });
     document.addEventListener('portfolio:open-brand', event => {
       open({ brand: event.detail.brand, tunnel: true }, event.detail.trigger);
     });
 
-    return { refresh: () => { if (dialog.open && views.length && !document.getElementById('project-dialog').open) render(false); } };
+    return {
+      refresh() { if (dialog.open && views.length && !views.at(-1).project) render(false); },
+      showProject(project, opener) {
+        if (!project.media?.length) return false;
+        if (dialog.open) {
+          views.push({ project });
+          render();
+        } else {
+          open({ brand: brandOf(project) }, opener);
+          views.push({ project });
+          render();
+        }
+        return true;
+      }
+    };
   };
 })();

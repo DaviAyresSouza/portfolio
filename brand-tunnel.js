@@ -25,6 +25,8 @@
   let position = 0;
   let visible = false;
   let frame = 0;
+  const orbit = { angle: 0 };
+  let orbitTween;
 
   const cards = brands.map(brand => {
     const button = document.createElement('button');
@@ -56,7 +58,26 @@
     title.textContent = brand.name;
     count.className = 'tunnel-card-count';
     count.textContent = brand.projects.length === 1 ? '1 projeto' : brand.projects.length + ' projetos';
-    button.append(image, title, count);
+    const fold = document.createElement('span');
+    fold.className = 'tunnel-paper-fold';
+    fold.setAttribute('aria-hidden', 'true');
+    button.append(image, title, count, fold);
+    const hover = { scale: 1, fold: 0 };
+    button.hoverShape = hover;
+    function animateHover(active) {
+      if (!window.gsap || motion.matches) return;
+      window.gsap.to(hover, {
+        scale: active ? 1.13 : 1,
+        fold: active ? 1 : 0,
+        duration: active ? .52 : .35,
+        ease: active ? 'back.out(1.5)' : 'power2.out',
+        overwrite: true,
+        onUpdate: queuePaint
+      });
+    }
+    button.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch') animateHover(true); });
+    button.addEventListener('pointerleave', () => animateHover(false));
+    button.addEventListener('blur', () => animateHover(false));
     button.addEventListener('click', () => {
       if (performance.now() >= ignoreClickUntil) openBrand(button, brand, button);
     });
@@ -152,7 +173,7 @@
       }
 
       // Cards share a helical path. Progress moves the camera along its axis.
-      const angle = (compact.matches ? -2.23 : -2.65) - offset * .64;
+      const angle = (compact.matches ? -2.23 : -2.65) - offset * .64 + orbit.angle;
       const spread = 1 + Math.max(0, Math.min(offset, 6)) * .055;
       const radiusX = width * (compact.matches ? .29 : .34) * spread;
       const radiusY = height * .31 * spread;
@@ -165,10 +186,12 @@
       const nearFade = offset < 0 ? Math.max(0, 1 + offset / 1.15) : 1;
       const farFade = Math.max(0, 1 - Math.max(0, offset - 4) / 8);
       const opacity = nearFade * farFade;
-      card.style.transform = `translate3d(${x}px,${y}px,${z}px) translate(-50%,-50%) rotateZ(${bank}deg) rotateY(${yaw}deg) rotateX(${pitch}deg)`;
+      const { scale, fold } = card.hoverShape;
+      card.style.setProperty('--paper-fold', Math.max(0, fold));
+      card.style.transform = `translate3d(${x}px,${y}px,${z}px) translate(-50%,-50%) rotateZ(${bank}deg) rotateY(${yaw - fold * 14}deg) rotateX(${pitch + fold * 9}deg) scale(${scale})`;
       card.style.opacity = opacity;
       card.style.pointerEvents = opacity > .28 ? '' : 'none';
-      card.style.zIndex = Math.round(50 - offset * 3);
+      card.style.zIndex = fold > .06 ? 100 : Math.round(50 - offset * 3);
     });
     if (moving && visible) queuePaint();
     if (focusCard && !moving) {
@@ -247,10 +270,23 @@
     queuePaint();
   }, { passive: true });
   window.addEventListener('resize', () => { readScroll(); queuePaint(); });
-  motion.addEventListener('change', () => { readScroll(); queuePaint(); });
+  function syncOrbit() {
+    if (!window.gsap) return;
+    orbitTween ??= window.gsap.to(orbit, { angle: Math.PI * 2, duration: 65, repeat: -1, ease: 'none', paused: true, onUpdate: queuePaint });
+    orbitTween.paused(!visible || motion.matches || gallery.open || document.hidden);
+    if (motion.matches) {
+      orbit.angle = 0;
+      cards.forEach(card => window.gsap.set(card.hoverShape, { scale: 1, fold: 0 }));
+    }
+  }
+  document.addEventListener('visibilitychange', syncOrbit);
+  gallery.addEventListener('close', syncOrbit);
+  new MutationObserver(syncOrbit).observe(gallery, { attributes: true, attributeFilter: ['open'] });
+  motion.addEventListener('change', () => { syncOrbit(); readScroll(); queuePaint(); });
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
+      syncOrbit();
       if (visible) {
         readScroll();
         queuePaint();
@@ -258,6 +294,7 @@
     }).observe(section);
   } else {
     visible = true;
+    syncOrbit();
   }
   section.hidden = false;
   readScroll();
