@@ -68,9 +68,22 @@
         onUpdate: queuePaint
       });
     }
+    function moveReflection(event) {
+      if (event.pointerType === 'touch' || motion.matches || drag?.horizontal) return;
+      const bounds = image.getBoundingClientRect();
+      if (!bounds.width || !bounds.height) return;
+      const x = Math.max(0, Math.min(100, (event.clientX - bounds.left) / bounds.width * 100));
+      const y = Math.max(0, Math.min(100, (event.clientY - bounds.top) / bounds.height * 100));
+      reflection.style.setProperty('--metal-x', x + '%');
+      reflection.style.setProperty('--metal-y', y + '%');
+      reflection.style.setProperty('--metal-angle', (x - y) * .38 + 'deg');
+    }
     button.addEventListener('pointerenter', event => {
-      if (event.pointerType === 'mouse') animateHover(true);
+      if (event.pointerType === 'touch') return;
+      moveReflection(event);
+      animateHover(true);
     });
+    button.addEventListener('pointermove', moveReflection, { passive: true });
     button.addEventListener('pointerleave', () => animateHover(false));
     button.addEventListener('click', event => {
       if (!event.detail || performance.now() >= ignoreClickUntil) openBrand(button, brand, button);

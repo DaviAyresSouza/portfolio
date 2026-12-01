@@ -91,6 +91,28 @@
 .portfolio-viewer video { max-height: min(66vh, 680px); }
 .viewer-description { margin: 1rem 0 0; font-size: 1rem; line-height: 1.55; }
 .viewer-pdf-link { display: inline-block; margin-top: .75rem; text-decoration: underline; }
+.viewer-frame { position: relative; }
+.viewer-frame:has(.viewer-arrow:not([hidden])) { padding-inline: clamp(2.6rem, 6vw, 3.5rem); }
+.viewer-arrow {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: clamp(2.35rem, 5vw, 3rem);
+  aspect-ratio: 1;
+  border: 1px solid #727987;
+  border-radius: 50%;
+  background: #141720;
+  color: #fff;
+  cursor: pointer;
+}
+.viewer-arrow[hidden] { display: none; }
+.viewer-arrow:disabled { opacity: .38; cursor: default; }
+.viewer-arrow:not(:disabled):hover { background: #343b4a; }
+.viewer-arrow:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.viewer-arrow-prev { left: 0; }
+.viewer-arrow-next { right: 0; }
 .viewer-track {
   display: flex;
   overflow-x: auto;

@@ -175,19 +175,16 @@
 .tunnel-card.is-metal-hover .tunnel-metal-reflection::after {
   content: '';
   position: absolute;
-  inset: -45%;
+  width: 185%;
+  height: 185%;
+  left: var(--metal-x, 50%);
+  top: var(--metal-y, 50%);
+  transform: translate(-50%, -50%) rotate(var(--metal-angle, 0deg));
   background:
-    radial-gradient(ellipse 25% 12% at 46% 50%, #0b0d18 36%, #1d2334 45%, #e9bd80 48%, #fff 51%, #abc7ff 55%, transparent 70%),
-    radial-gradient(ellipse 17% 15% at 35% 65%, #080b14 40%, #414864 49%, #f5dfbc 55%, #e3f0ff 59%, transparent 72%),
+    radial-gradient(ellipse 25% 12% at 50% 50%, #0b0d18 36%, #1d2334 45%, #e9bd80 48%, #fff 51%, #abc7ff 55%, transparent 70%),
+    radial-gradient(ellipse 17% 15% at 39% 65%, #080b14 40%, #414864 49%, #f5dfbc 55%, #e3f0ff 59%, transparent 72%),
     radial-gradient(ellipse 30% 20% at 65% 36%, #fafdff 3%, #b9cce6 27%, #272b42 50%, transparent 71%);
   filter: url(#tunnel-metal-flow);
-  animation: tunnel-metal-flow 3s ease-in-out infinite alternate;
-}
-
-@keyframes tunnel-metal-flow {
-  from { transform: translate(-15%, 15%) rotate(-11deg) scale(.82); }
-  50% { transform: translate(3%, -5%) rotate(9deg) scale(1.04); }
-  to { transform: translate(17%, -14%) rotate(-5deg) scale(.88); }
 }
 
 .tunnel-footer {

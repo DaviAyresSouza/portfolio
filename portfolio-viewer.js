@@ -108,10 +108,28 @@
       track.tabIndex = 0;
       track.setAttribute('aria-label', 'Páginas de ' + project.title + '. Arraste ou use as setas do teclado.');
       track.append(...pages);
+      const frame = document.createElement('div');
+      frame.className = 'viewer-frame';
+      frame.append(track);
       const indicator = document.createElement('p');
       indicator.className = 'viewer-page';
-      viewer.replaceChildren(track, indicator);
+      viewer.replaceChildren(frame, indicator);
       let shown = -1;
+      let settled = 0;
+      let settleTimer;
+      let reveal;
+      const arrows = [-1, 1].map(direction => {
+        const button = document.createElement('button');
+        const icon = direction < 0 ? 'prev' : 'next';
+        button.type = 'button';
+        button.className = 'viewer-arrow viewer-arrow-' + icon;
+        button.setAttribute('aria-label', direction < 0 ? 'Página anterior' : 'Próxima página');
+        button.innerHTML = '<svg class="ui-icon" aria-hidden="true"><use href="assets/ui-icons.svg#' + icon + '"></use></svg>';
+        button.hidden = pages.length < 2;
+        button.addEventListener('click', () => navigate(direction));
+        frame.append(button);
+        return button;
+      });
       let deadline = 0;
       let drag;
       let automatic = true;
@@ -124,17 +142,45 @@
         const index = pageIndex();
         if (index === shown) return;
         shown = index;
+        arrows[0].disabled = index === 0;
+        arrows[1].disabled = index === pages.length - 1;
         indicator.hidden = pages.length === 1;
         indicator.textContent = (index + 1) + ' / ' + pages.length;
         prepare?.(index);
         if (index + 1 < pages.length) prepare?.(index + 1);
       }
 
-      function go(index) {
-        track.scrollTo({ left: index * track.clientWidth, behavior: motion.matches || index === 0 && shown === pages.length - 1 ? 'instant' : 'smooth' });
+      function settle() {
+        if (drag) return;
+        const index = pageIndex();
+        display();
+        const direction = Math.sign(index - settled);
+        settled = index;
+        if (!direction || motion.matches || !pages[index].animate) return;
+        reveal?.cancel();
+        reveal = pages[index].animate([
+          { filter: 'blur(9px)', opacity: .45, transform: 'translateX(' + direction * 14 + 'px)' },
+          { filter: 'blur(0)', opacity: 1, transform: 'translateX(0)' }
+        ], { duration: 330, easing: 'cubic-bezier(.2,.7,.2,1)' });
       }
 
-      track.addEventListener('scroll', display, { passive: true });
+      function go(index) {
+        const destination = Math.max(0, Math.min(pages.length - 1, index));
+        track.scrollTo({ left: destination * track.clientWidth, behavior: 'instant' });
+        settle();
+      }
+
+      function navigate(direction) {
+        deadline = performance.now() + 6500;
+        go(pageIndex() + direction);
+      }
+
+      track.addEventListener('scroll', () => {
+        display();
+        clearTimeout(settleTimer);
+        settleTimer = setTimeout(settle, 110);
+      }, { passive: true });
+      track.addEventListener('scrollend', settle);
       track.addEventListener('pointerdown', event => {
         deadline = performance.now() + 6500;
         if (event.pointerType !== 'mouse' || event.button !== 0 || pages.length < 2) return;
@@ -152,7 +198,7 @@
         const index = drag.page + (Math.abs(shift) > 32 ? Math.sign(shift) : 0);
         drag = undefined;
         track.classList.remove('is-dragging');
-        go(Math.max(0, Math.min(pages.length - 1, index)));
+        go(index);
       }
       track.addEventListener('pointerup', endDrag);
       track.addEventListener('pointercancel', endDrag);
@@ -165,15 +211,18 @@
         }
         if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
         event.preventDefault();
-        deadline = performance.now() + 6500;
-        go(Math.max(0, Math.min(pages.length - 1, pageIndex() + (event.key === 'ArrowRight' ? 1 : -1))));
+        navigate(event.key === 'ArrowRight' ? 1 : -1);
       });
       const timer = setInterval(() => {
         if (automatic && pages.length > 1 && !motion.matches && !drag && !document.hidden && performance.now() > deadline) {
           go((pageIndex() + 1) % pages.length);
         }
       }, 5000);
-      dispose = () => clearInterval(timer);
+      dispose = () => {
+        clearInterval(timer);
+        clearTimeout(settleTimer);
+        reveal?.cancel();
+      };
       display();
     }
 

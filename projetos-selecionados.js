@@ -754,5 +754,19 @@ window.PORTFOLIO_SELECTED_PROJECTS = [
         "data": "assets/trabalhos/wenzel-pasta.webp"
       }
     ]
+  },
+  {
+    "id": "selecionado-wenzel-brandbook",
+    "title": "Wenzel Marmoraria — brandbook",
+    "category": "Identidades",
+    "year": 2026,
+    "description": "Manual de marca da Wenzel Marmoraria com 28 páginas sobre o sistema visual e suas aplicações.",
+    "media": [
+      {
+        "type": "application/pdf",
+        "data": "assets/trabalhos/wenzel-brandbook.pdf",
+        "poster": "assets/trabalhos/wenzel-brandbook-capa.webp"
+      }
+    ]
   }
 ];

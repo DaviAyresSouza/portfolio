@@ -15,8 +15,8 @@
     ['Naza Kids', 'naza-kids', ['nazakids', 'evento-infantil']],
     ['Casa das Crianças', 'casa-das-criancas', ['feijoada-casa-criancas']],
     ['Casa&Vida', 'casa-e-vida', ['guirlanda-evento', 'brava-inox', 'tramontina-pressao', 'betanin-mop', 'oster-fritadeira', 'mimo-frigideiras', 'leonora-pratos']],
-    ['Delomantos', null, ['camisa-brasil-escura', 'camisa-brasil-amarela']],
-    ['Wenzel Marmoraria', 'wenzel-marmoraria', ['wenzel-identidade']]
+    ['Delomantos', 'delomantos', ['camisa-brasil-escura', 'camisa-brasil-amarela']],
+    ['Wenzel Marmoraria', 'wenzel-marmoraria', ['wenzel-identidade', 'wenzel-brandbook']]
   ].map(([name, cover, ids]) => ({
     name, cover, projects: ids.map(id => 'selecionado-' + id)
   }));
