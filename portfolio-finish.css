@@ -128,13 +128,11 @@ details[open] .service-toggle { transform: none; }
   .hero-side, .hero-bottom p, .hero-cta, .underlink,
   .about-copy > p:not(.eyebrow), .accordions details p, .contact-grid p, .bow-copy > p,
   .tunnel-instruction, .reel-current, .form-dialog > p, .browse-choice { font-size: 1rem; line-height: 1.5; }
-  .tunnel-position, .tunnel-card-count, .project-caption p, .about-details > span,
+  .tunnel-position, .project-caption p, .about-details > span,
   .about-details strong, .image-caption, .service-tags span, .reel-header p, .reel-current span,
   .contact-note, .form-dialog label, footer p, footer a { font-size: .875rem; line-height: 1.4; }
   .creative-selection .project-caption h3, .browse-project-grid .project-caption h3 { font-size: 1.0625rem; line-height: 1.22; overflow-wrap: anywhere; }
   .creative-selection .project-caption p { color: #414a55; }
-  .tunnel-card-title { font-size: 1rem; }
-  .tunnel-card.is-portrait .tunnel-card-count { font-size: .8rem; }
   .accordions summary { font-size: 1.125rem; }
   .reel-card mark { font-size: .9rem; line-height: 1.1; }
   .form-dialog input, .form-dialog textarea, .form-dialog select { font-size: 1rem; }

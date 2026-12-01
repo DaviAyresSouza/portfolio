@@ -737,5 +737,22 @@ window.PORTFOLIO_SELECTED_PROJECTS = [
         "poster": "assets/trabalhos/pizza-preparo-poster.webp"
       }
     ]
+  },
+  {
+    "id": "selecionado-wenzel-identidade",
+    "title": "Wenzel Marmoraria — identidade visual",
+    "category": "Identidades",
+    "year": 2026,
+    "description": "Identidade visual aplicada à papelaria da Wenzel Marmoraria, com símbolo, paleta em verde profundo, padrão gráfico e pasta corporativa.",
+    "media": [
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/wenzel-identidade.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/wenzel-pasta.webp"
+      }
+    ]
   }
 ];

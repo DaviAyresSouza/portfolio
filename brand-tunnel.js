@@ -31,53 +31,47 @@
   const cards = brands.map(brand => {
     const button = document.createElement('button');
     const image = document.createElement('span');
-    const title = document.createElement('span');
-    const count = document.createElement('span');
     button.type = 'button';
     button.className = 'tunnel-card';
     button.setAttribute('aria-haspopup', 'dialog');
     button.setAttribute('aria-label', 'Ver projetos de ' + brand.name);
     image.className = 'tunnel-card-image';
     image.setAttribute('aria-hidden', 'true');
+
     const media = projects.get(brand.projects[0])?.media?.[0];
+    const source = brand.cover ? 'assets/brand-cards/' + brand.cover + '.webp' : media?.poster;
     const cover = new Image();
     cover.alt = '';
     cover.draggable = false;
     cover.loading = 'lazy';
     cover.decoding = 'async';
-    cover.addEventListener('load', () => {
-      const ratio = cover.naturalWidth / cover.naturalHeight;
-      button.style.setProperty('--cover-ratio', Math.min(2.5, Math.max(.48, ratio)));
-      button.classList.toggle('is-portrait', ratio < .75);
-      cover.classList.add('is-ready');
-    }, { once: true });
-    const source = media?.poster || (media?.type?.startsWith('image/') && media.data);
     if (source) cover.src = source;
-    image.append(cover);
-    title.className = 'tunnel-card-title';
-    title.textContent = brand.name;
-    count.className = 'tunnel-card-count';
-    count.textContent = brand.projects.length === 1 ? '1 projeto' : brand.projects.length + ' projetos';
-    const fold = document.createElement('span');
-    fold.className = 'tunnel-paper-fold';
-    fold.setAttribute('aria-hidden', 'true');
-    button.append(image, title, count, fold);
-    const hover = { scale: 1, fold: 0 };
+    image.classList.toggle('is-project-preview', !brand.cover);
+
+    const reflection = document.createElement('span');
+    reflection.className = 'tunnel-metal-reflection';
+    if (brand.cover) reflection.style.setProperty('--metal-art', 'url("' + source + '")');
+    image.append(cover, reflection);
+    button.append(image);
+
+    const hover = { scale: 1, lift: 0 };
     button.hoverShape = hover;
     function animateHover(active) {
-      if (!window.gsap || motion.matches) return;
-      window.gsap.to(hover, {
+      if (motion.matches) return;
+      button.classList.toggle('is-metal-hover', active);
+      window.gsap?.to(hover, {
         scale: active ? 1.13 : 1,
-        fold: active ? 1 : 0,
+        lift: active ? 1 : 0,
         duration: active ? .52 : .35,
         ease: active ? 'back.out(1.5)' : 'power2.out',
         overwrite: true,
         onUpdate: queuePaint
       });
     }
-    button.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch') animateHover(true); });
+    button.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse') animateHover(true);
+    });
     button.addEventListener('pointerleave', () => animateHover(false));
-    button.addEventListener('blur', () => animateHover(false));
     button.addEventListener('click', event => {
       if (!event.detail || performance.now() >= ignoreClickUntil) openBrand(button, brand, button);
     });
@@ -94,10 +88,11 @@
         const rect = screen.getBoundingClientRect();
         if (box.width && box.height) {
           const copy = card.cloneNode(true);
-          copy.className += ' tunnel-card-flight';
+          copy.classList.remove('is-metal-hover');
+          copy.classList.add('tunnel-card-flight');
           copy.setAttribute('aria-hidden', 'true');
           copy.tabIndex = -1;
-          copy.style.cssText += `left:${box.left}px;top:${box.top}px;width:${box.width}px;height:${box.height}px;transform:none;opacity:1;visibility:visible;z-index:110;--cover-ratio:${getComputedStyle(card).getPropertyValue('--cover-ratio') || 1.46}`;
+          copy.style.cssText += `left:${box.left}px;top:${box.top}px;width:${box.width}px;height:${box.height}px;transform:none;opacity:1;visibility:visible;z-index:110`;
           document.body.append(copy);
           screen.classList.add('is-opening');
           const x = rect.left + rect.width * (compact.matches ? .5 : .33) - box.left - box.width / 2;
@@ -148,7 +143,7 @@
     const width = stage.clientWidth;
     const height = stage.clientHeight;
     const moving = Math.abs(position - target) > .004;
-    stage.style.setProperty('--card-height', Math.max(75, Math.min(340, height * (compact.matches ? .49 : .52))) + 'px');
+    stage.style.setProperty('--card-height', Math.max(75, Math.min(340, height * (compact.matches ? .43 : .49))) + 'px');
     if (current !== index || !label.textContent) {
       current = index;
       label.textContent = brands[index].name;
@@ -186,12 +181,11 @@
       const nearFade = offset < 0 ? Math.max(0, 1 + offset / 1.15) : 1;
       const farFade = Math.max(0, 1 - Math.max(0, offset - 4) / 8);
       const opacity = nearFade * farFade;
-      const { scale, fold } = card.hoverShape;
-      card.style.setProperty('--paper-fold', Math.max(0, fold));
-      card.style.transform = `translate3d(${x}px,${y}px,${z}px) translate(-50%,-50%) rotateZ(${bank}deg) rotateY(${yaw - fold * 14}deg) rotateX(${pitch + fold * 9}deg) scale(${scale})`;
+      const { scale, lift } = card.hoverShape;
+      card.style.transform = `translate3d(${x}px,${y}px,${z}px) translate(-50%,-50%) rotateZ(${bank}deg) rotateY(${yaw - lift * 14}deg) rotateX(${pitch + lift * 9}deg) scale(${scale})`;
       card.style.opacity = opacity;
       card.style.pointerEvents = opacity > .28 ? '' : 'none';
-      card.style.zIndex = fold > .06 ? 100 : Math.round(50 - offset * 3);
+      card.style.zIndex = lift > .06 ? 100 : Math.round(50 - offset * 3);
     });
     if (moving && visible) queuePaint();
     if (focusCard && !moving) {
@@ -278,7 +272,11 @@
     orbitTween.paused(!visible || motion.matches || gallery.open || document.hidden);
     if (motion.matches) {
       orbit.angle = 0;
-      cards.forEach(card => window.gsap.set(card.hoverShape, { scale: 1, fold: 0 }));
+      cards.forEach(card => {
+        card.classList.remove('is-metal-hover');
+        window.gsap.killTweensOf(card.hoverShape);
+        window.gsap.set(card.hoverShape, { scale: 1, lift: 0 });
+      });
     }
   }
   document.addEventListener('visibilitychange', syncOrbit);

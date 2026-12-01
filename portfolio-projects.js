@@ -1,22 +1,23 @@
 (() => {
   const brands = [
-    ['WaterTech', ['watertech-video-tecnico', 'watertech-institucional', 'watertech-checklist', 'watertech-lagoa']],
-    ['Bow Studio', ['bow-gta']],
-    ['Flash Pizzaria', ['flash-anuncio', 'pizza-preparo']],
-    ['Mil Itens', ['mil-itens-utilidades', 'mil-itens-brinquedos', 'mil-itens-tour', 'ferro']],
-    ['Al Forno', ['al-forno-pizza', 'al-forno']],
-    ['CredBrasil Fiança', ['cred']],
-    ['BioHome', ['biohome-cozinha', 'biohome-pia']],
-    ['Limpa Tóca', ['limpa-toca-visita', 'limpa-toca-odores']],
-    ['Rainha Restaurante', ['rainha', 'rainha-almoco']],
-    ['Consertos da Vovó', ['vovo']],
-    ['Serra do Itaqueri', ['serra']],
-    ['Monteiro Barbearia', ['monteiro']],
-    ['Naza Kids', ['nazakids', 'evento-infantil']],
-    ['Casa das Crianças', ['feijoada-casa-criancas']],
-    ['Casa&Vida', ['guirlanda-evento', 'brava-inox', 'tramontina-pressao', 'betanin-mop', 'oster-fritadeira', 'mimo-frigideiras', 'leonora-pratos']],
-    ['Delomantos', ['camisa-brasil-escura', 'camisa-brasil-amarela']]
-  ].map(([name, ids], cover) => ({
+    ['WaterTech', 'watertech', ['watertech-video-tecnico', 'watertech-institucional', 'watertech-checklist', 'watertech-lagoa']],
+    ['Bow Studio', 'bow-studio', ['bow-gta']],
+    ['Flash Pizzaria', 'flash-pizzaria', ['flash-anuncio', 'pizza-preparo']],
+    ['Mil Itens', 'mil-itens', ['mil-itens-utilidades', 'mil-itens-brinquedos', 'mil-itens-tour', 'ferro']],
+    ['Al Forno', 'al-forno', ['al-forno-pizza', 'al-forno']],
+    ['CredBrasil Fiança', 'credbrasil-fianca', ['cred']],
+    ['BioHome', 'biohome', ['biohome-cozinha', 'biohome-pia']],
+    ['Limpa Tóca', 'limpa-toca', ['limpa-toca-visita', 'limpa-toca-odores']],
+    ['Rainha Restaurante', 'rainha-restaurante', ['rainha', 'rainha-almoco']],
+    ['Consertos da Vovó', 'consertos-da-vovo', ['vovo']],
+    ['Serra do Itaqueri', 'serra-do-itaqueri', ['serra']],
+    ['Monteiro Barbearia', 'monteiro-barbearia', ['monteiro']],
+    ['Naza Kids', 'naza-kids', ['nazakids', 'evento-infantil']],
+    ['Casa das Crianças', 'casa-das-criancas', ['feijoada-casa-criancas']],
+    ['Casa&Vida', 'casa-e-vida', ['guirlanda-evento', 'brava-inox', 'tramontina-pressao', 'betanin-mop', 'oster-fritadeira', 'mimo-frigideiras', 'leonora-pratos']],
+    ['Delomantos', null, ['camisa-brasil-escura', 'camisa-brasil-amarela']],
+    ['Wenzel Marmoraria', 'wenzel-marmoraria', ['wenzel-identidade']]
+  ].map(([name, cover, ids]) => ({
     name, cover, projects: ids.map(id => 'selecionado-' + id)
   }));
 

@@ -99,7 +99,7 @@
 .tunnel-swipe-hint { display: none; }
 
 .tunnel-stage {
-  --card-max-width: min(35vw, 420px);
+  --card-max-width: min(32vw, 380px);
   touch-action: pan-y pinch-zoom;
   position: relative;
   z-index: 1;
@@ -113,68 +113,82 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: 0 .65rem;
-  width: min(var(--card-max-width), calc(var(--card-height, 300px) * var(--cover-ratio, 1.46)));
-  overflow: hidden;
+  display: block;
+  width: min(var(--card-max-width), calc(var(--card-height, 300px) * 1.25));
   padding: 0;
-  border: 1px solid #8a95a385;
-  border-radius: 12px;
-  background: #101317;
-  color: #fff;
+  overflow: hidden;
+  border-radius: 8%;
+  background: #17181b;
   box-shadow: 0 20px 62px #000a;
-  text-align: left;
-  transition: border-color .18s, box-shadow .24s ease;
+  transition: box-shadow .24s ease;
 }
 
-.tunnel-card:hover,
-.tunnel-card[aria-current] {
-  border-color: #e1e9f2;
-  box-shadow: 0 14px 44px #000b, 0 0 28px #b9d2f528;
+.tunnel-card[aria-current],
+.tunnel-card.is-metal-hover {
+  box-shadow: 0 14px 44px #000b, 0 0 28px #b9d2f540;
 }
 
 .tunnel-card-image {
-  grid-column: 1 / -1;
+  position: relative;
   display: block;
-  aspect-ratio: var(--cover-ratio, 1.46);
-  background: #14171d;
+  aspect-ratio: 5 / 4;
+  pointer-events: none;
 }
 
 .tunnel-card-image img {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  pointer-events: none;
+}
+
+.tunnel-card-image.is-project-preview {
+  padding: 5%;
+  background: conic-gradient(from 40deg, #fcfdff, #383c43, #121317, #bbc1cd, #fff, #41464f, #141619, #fcfdff);
+}
+
+.tunnel-card-image.is-project-preview img {
+  object-fit: cover;
+  object-position: 50% 39%;
+  border-radius: 6%;
+}
+
+.tunnel-metal-reflection {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
   opacity: 0;
-  transition: opacity .24s ease;
+  mask-image: var(--metal-art);
+  mask-size: 100% 100%;
+  mask-mode: luminance;
+  transition: opacity .2s ease;
 }
 
-.tunnel-card-image img.is-ready { opacity: 1; }
-
-.tunnel-card.is-portrait .tunnel-card-title,
-.tunnel-card.is-portrait .tunnel-card-count { grid-column: 1 / -1; }
-.tunnel-card.is-portrait .tunnel-card-title { padding-bottom: .25rem; }
-.tunnel-card.is-portrait .tunnel-card-count { padding: 0 .8rem .55rem; }
-
-.tunnel-card-title,
-.tunnel-card-count {
-  padding: .7rem 0;
+.is-project-preview .tunnel-metal-reflection {
+  padding: 5%;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
 }
 
-.tunnel-card-title {
-  padding-left: .8rem;
-  font: 500 clamp(.9rem, 1.6vw, 1.35rem)/1.15 Clash, sans-serif;
+.tunnel-card.is-metal-hover .tunnel-metal-reflection { opacity: .94; }
+
+.tunnel-card.is-metal-hover .tunnel-metal-reflection::after {
+  content: '';
+  position: absolute;
+  inset: -45%;
+  background:
+    radial-gradient(ellipse 25% 12% at 46% 50%, #0b0d18 36%, #1d2334 45%, #e9bd80 48%, #fff 51%, #abc7ff 55%, transparent 70%),
+    radial-gradient(ellipse 17% 15% at 35% 65%, #080b14 40%, #414864 49%, #f5dfbc 55%, #e3f0ff 59%, transparent 72%),
+    radial-gradient(ellipse 30% 20% at 65% 36%, #fafdff 3%, #b9cce6 27%, #272b42 50%, transparent 71%);
+  filter: url(#tunnel-metal-flow);
+  animation: tunnel-metal-flow 3s ease-in-out infinite alternate;
 }
 
-.tunnel-card-count {
-  padding-right: .8rem;
-  font-size: .8rem;
-  color: #cbd2dc;
-  white-space: nowrap;
+@keyframes tunnel-metal-flow {
+  from { transform: translate(-15%, 15%) rotate(-11deg) scale(.82); }
+  50% { transform: translate(3%, -5%) rotate(9deg) scale(1.04); }
+  to { transform: translate(17%, -14%) rotate(-5deg) scale(.88); }
 }
-
 
 .tunnel-footer {
   z-index: 3;
@@ -398,7 +412,7 @@ body:has(#browse-dialog[open]) { overflow: hidden; }
 
 @media (max-width: 700px) {
   .brand-tunnel { height: calc(100svh + 1320px); }
-  .tunnel-stage { --card-max-width: min(64vw, 340px); perspective: 750px; }
+  .tunnel-stage { --card-max-width: min(54vw, 300px); perspective: 750px; }
   .tunnel-light { top: 52%; }
   .tunnel-instruction { max-width: 32ch; }
   .tunnel-scroll-hint { display: none; }
@@ -408,7 +422,7 @@ body:has(#browse-dialog[open]) { overflow: hidden; }
 }
 
 @media (max-height: 540px) {
-  .tunnel-stage { --card-max-width: min(55vw, 320px); }
+  .tunnel-stage { --card-max-width: min(49vw, 285px); }
   .tunnel-header h2 { font-size: clamp(2.25rem, 7vh, 3.4rem); }
   .tunnel-screen { min-height: 0; }
 }
@@ -417,7 +431,7 @@ body:has(#browse-dialog[open]) { overflow: hidden; }
   .brand-tunnel { height: auto; }
   .tunnel-screen { position: relative; top: auto; height: min(44rem, 85svh); }
   .browse-dialog[open], .tunnel-fog { animation: none; }
-  .tunnel-card-image img { transition: none; }
+  .tunnel-metal-reflection { display: none; }
 }
 
 .creative-selection .project-card,
