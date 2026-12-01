@@ -66,6 +66,20 @@
   });
 
   gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    const letters = select('.hero-title .wave-letter');
+    if (letters.length) {
+      const shimmer = gsap.timeline({ repeat: -1, repeatDelay: .75, scrollTrigger: viewport('.hero') });
+      shimmer.to(letters, {
+        yPercent: -4, color: '#fff', webkitTextStrokeColor: '#fff',
+        textShadow: '0 0 .25em #bdd9ffb5',
+        duration: .34, stagger: .065, ease: 'sine.out'
+      }).to(letters, {
+        yPercent: 0, color: (_, letter) => letter.closest('.outline') ? 'transparent' : '#e2e7ed',
+        webkitTextStrokeColor: '#d4d7db', textShadow: '0 0 0 transparent',
+        duration: .62, stagger: .065, ease: 'sine.inOut'
+      }, .34);
+    }
+
     backgrounds.forEach(({section, surface, glow}) => {
       const pass = gsap.timeline({
         scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: .85 }
