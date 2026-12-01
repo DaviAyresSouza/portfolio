@@ -171,3 +171,10 @@
   accent-color: #a9befd;
   touch-action: none;
 }
+
+.browse-header .dialog-close {
+  position: absolute;
+  inset: 0 0 auto auto;
+  float: none;
+  margin: 0;
+}
