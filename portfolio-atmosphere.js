@@ -1,37 +1,48 @@
 (() => {
-  const footer = document.querySelector('.wordmark-footer');
-  const time = document.getElementById('footer-local-time');
-  const status = document.getElementById('footer-status');
-  const formatter = new Intl.DateTimeFormat('pt-BR', {
-    timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
-  });
-  function updateClock() {
-    const now = new Date();
-    time.textContent = formatter.format(now) + ' BRT';
-    time.dateTime = now.toISOString();
-  }
-  function updateStatus() {
-    footer.classList.toggle('is-offline', !navigator.onLine);
-    status.textContent = navigator.onLine ? 'Online' : 'Sem conexão';
-  }
-  updateClock();
-  updateStatus();
-  setInterval(updateClock, 12000);
-  window.addEventListener('online', updateStatus);
-  window.addEventListener('offline', updateStatus);
-
-  const backgrounds = [...document.querySelectorAll('main > section[data-theme="light"]')].map(section => {
+  const { gsap, ScrollTrigger } = window;
+  const select = selector => [...document.querySelectorAll(selector)];
+  const backgrounds = select('main > section[data-theme="light"]').map(section => {
     const surface = document.createElement('div');
     surface.className = 'section-atmosphere';
     surface.setAttribute('aria-hidden', 'true');
     surface.append(document.createElement('span'));
     section.prepend(surface);
-    return { section, layer: surface.firstElementChild };
+    return { section, surface, glow: surface.firstElementChild };
   });
-  const gsap = window.gsap;
-  if (!gsap) return;
+  if (!gsap || !ScrollTrigger) return;
+
+  function splitWords(element) {
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT, {
+      acceptNode: node => node.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    const words = [];
+    nodes.forEach(node => {
+      const fragment = document.createDocumentFragment();
+      node.textContent.split(/(\s+)/).forEach(word => {
+        if (!word.trim()) {
+          fragment.append(word);
+          return;
+        }
+        const span = document.createElement('span');
+        span.className = 'blur-word';
+        span.textContent = word;
+        fragment.append(span);
+        words.push(span);
+      });
+      node.replaceWith(fragment);
+    });
+    return words;
+  }
+
+  const headings = select('h2.reveal').map(heading => ({ heading, words: splitWords(heading) }));
+  const viewport = (trigger, start = 'top bottom') => ({
+    trigger, start, end: 'bottom top', toggleActions: 'restart reset restart reset'
+  });
+
   gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-    document.querySelectorAll('.portrait-bloom').forEach(surface => {
+    select('.portrait-bloom').forEach(surface => {
       const section = surface.closest('section');
       Array.from(surface.children).forEach((layer, index) => {
         gsap.to(layer, {
@@ -43,28 +54,58 @@
           ease: 'sine.inOut',
           yoyo: true,
           repeat: -1,
-          ...(window.ScrollTrigger ? {
-            scrollTrigger: {
-              trigger: section,
-              start: 'top bottom',
-              end: 'bottom top',
-              toggleActions: 'play pause resume pause'
-            }
-          } : {})
+          scrollTrigger: viewport(section)
         });
       });
     });
-    if (!window.ScrollTrigger) return;
-    backgrounds.forEach(({section, layer}) => {
-      gsap.fromTo(layer, { xPercent: -6, yPercent: -4 }, {
-        xPercent: 8, yPercent: 7, ease: 'none',
-        scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: 1 }
+
+    const letters = select('.hero-title .wave-letter');
+    if (letters.length) {
+      const shimmer = gsap.timeline({ repeat: -1, repeatDelay: .75, scrollTrigger: viewport('.hero') });
+      shimmer.to(letters, {
+        yPercent: -4, color: '#fff', webkitTextStrokeColor: '#fff',
+        textShadow: '0 0 .25em #bdd9ffb5',
+        duration: .34, stagger: .065, ease: 'sine.out'
+      }).to(letters, {
+        yPercent: 0, color: (_, letter) => letter.closest('.outline') ? 'transparent' : '#e2e7ed',
+        webkitTextStrokeColor: '#d4d7db', textShadow: '0 0 0 transparent',
+        duration: .62, stagger: .065, ease: 'sine.inOut'
+      }, .34);
+    }
+
+    backgrounds.forEach(({section, surface, glow}) => {
+      const pass = gsap.timeline({
+        scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: .85 }
+      });
+      pass.fromTo(glow, { xPercent: -6, yPercent: -4 }, {
+        xPercent: 8, yPercent: 7, ease: 'none'
+      }, 0).to(surface, { '--grid-x': '26px', '--grid-y': '46px', ease: 'none' }, 0);
+    });
+
+    headings.forEach(({ heading, words }) => {
+      gsap.fromTo(words, { y: 25, opacity: 0, filter: 'blur(10px)' }, {
+        y: 0, opacity: 1, filter: 'blur(0px)', duration: .75, stagger: .055, ease: 'power3.out',
+        scrollTrigger: viewport(heading, 'top 97%')
       });
     });
-    gsap.from('.footer-wordmark', {
-      yPercent: 58, opacity: 0, duration: 1.05, ease: 'power3.out',
-      scrollTrigger: { trigger: '.footer-wordmark-frame', start: 'top 93%', once: true },
-      clearProps: 'transform,opacity'
+
+    select('.about-visual, .reel-header h2, .tunnel-header h2, #project-grid, .accordions, .bow-copy').forEach(element => {
+      gsap.fromTo(element, { y: 20, opacity: .25 }, {
+        y: 0, opacity: 1, duration: .75, ease: 'power3.out',
+        scrollTrigger: viewport(element, 'top 96%')
+      });
+    });
+
+    gsap.fromTo('.footer-wordmark', {
+      yPercent: 44, opacity: 0, filter: 'blur(22px)'
+    }, {
+      yPercent: 0, opacity: 1, filter: 'blur(0px)', ease: 'power2.out',
+      scrollTrigger: {
+        trigger: '.footer-wordmark-frame',
+        start: 'top 97%',
+        end: 'clamp(top 70%)',
+        scrub: .3
+      }
     });
   });
 })();
