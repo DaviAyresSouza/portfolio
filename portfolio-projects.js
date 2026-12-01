@@ -2,8 +2,8 @@
   const brands = [
     ['WaterTech', ['watertech-video-tecnico', 'watertech-institucional', 'watertech-checklist', 'watertech-lagoa']],
     ['Bow Studio', ['bow-gta']],
-    ['Flash Pizzaria', ['flash-anuncio']],
-    ['Mil Itens', ['mil-itens-utilidades', 'mil-itens-brinquedos', 'mil-itens-tour']],
+    ['Flash Pizzaria', ['flash-anuncio', 'pizza-preparo']],
+    ['Mil Itens', ['mil-itens-utilidades', 'mil-itens-brinquedos', 'mil-itens-tour', 'ferro']],
     ['Al Forno', ['al-forno-pizza', 'al-forno']],
     ['CredBrasil Fiança', ['cred']],
     ['BioHome', ['biohome-cozinha', 'biohome-pia']],
@@ -12,9 +12,10 @@
     ['Consertos da Vovó', ['vovo']],
     ['Serra do Itaqueri', ['serra']],
     ['Monteiro Barbearia', ['monteiro']],
-    ['NazaKids', ['nazakids']],
+    ['Naza Kids', ['nazakids', 'evento-infantil']],
     ['Casa das Crianças', ['feijoada-casa-criancas']],
-    ['Casa&Vida', ['brava-inox', 'tramontina-pressao', 'betanin-mop', 'oster-fritadeira', 'mimo-frigideiras', 'leonora-pratos']]
+    ['Casa&Vida', ['guirlanda-evento', 'brava-inox', 'tramontina-pressao', 'betanin-mop', 'oster-fritadeira', 'mimo-frigideiras', 'leonora-pratos']],
+    ['Delomantos', ['camisa-brasil-escura', 'camisa-brasil-amarela']]
   ].map(([name, ids], cover) => ({
     name, cover, projects: ids.map(id => 'selecionado-' + id)
   }));

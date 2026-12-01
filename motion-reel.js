@@ -1,7 +1,10 @@
 (() => {
   const reel = document.querySelector('#motion-reel');
-  const ids = ['bow-gta', 'flash-anuncio', 'watertech-video-tecnico', 'feijoada-casa-criancas', 'pizza-preparo'];
+  const ids = ['guirlanda-evento', 'bow-gta', 'flash-anuncio', 'watertech-video-tecnico', 'feijoada-casa-criancas', 'pizza-preparo'];
   const catalog = window.PORTFOLIO_SELECTED_PROJECTS || [];
+  const brands = new Map(window.PORTFOLIO_BRANDS.flatMap(brand =>
+    brand.projects.map(id => [id, brand.name])
+  ));
   const projects = ids.map(id => catalog.find(project => project.id === 'selecionado-' + id)).filter(Boolean);
   if (!reel || projects.length < 3) return;
 
@@ -12,6 +15,7 @@
   let visible = false;
   let activePlayer;
   let resume = true;
+  let controlsExpanded = false;
   let frame = 0;
   let dragStart;
   let ignoreClickUntil = 0;
@@ -34,9 +38,10 @@
     const title = document.createElement('mark');
     title.textContent = project.title;
     card.append(image, title, button);
-    button.addEventListener('click', () => {
-      if (performance.now() < ignoreClickUntil) return;
-      select(index);
+    button.addEventListener('click', event => {
+      if (event.detail && performance.now() < ignoreClickUntil) return;
+      select(index, true);
+      cards[active].querySelector('.reel-player-toggle')?.focus({ preventScroll: true });
     });
     stage.append(card);
     return card;
@@ -54,6 +59,23 @@
     if (!activePlayer) {
       const project = projects[active];
       activePlayer = window.createInlineVideo(project.media[0], project.title);
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'reel-player-toggle';
+      const controls = activePlayer.node.querySelectorAll('.inline-video-sound, .inline-video-controls');
+      function syncControls() {
+        toggle.setAttribute('aria-expanded', String(controlsExpanded));
+        toggle.setAttribute('aria-label', (controlsExpanded ? 'Ocultar' : 'Mostrar') + ' controles de ' + project.title);
+        controls.forEach(control => { control.hidden = !controlsExpanded; });
+      }
+      toggle.addEventListener('click', event => {
+        if (event.detail && performance.now() < ignoreClickUntil) return;
+        controlsExpanded = !controlsExpanded;
+        syncControls();
+      });
+      syncControls();
+      activePlayer.video.loop = true;
+      activePlayer.node.prepend(toggle);
       cards[active].append(activePlayer.node);
       resume = !reduce.matches;
     }
@@ -91,7 +113,7 @@
     });
     if (Math.abs(position - target) > .005) {
       frame = requestAnimationFrame(paint);
-    } else {
+    } else if (!dragStart?.horizontal) {
       position = target = active;
     }
   }
@@ -104,14 +126,17 @@
       button.tabIndex = -1;
     });
     const counter = document.createElement('span');
-    counter.textContent = String(active + 1).padStart(2, '0') + ' / ' + String(cards.length).padStart(2, '0');
+    const index = String(active + 1).padStart(2, '0') + ' / ' + String(cards.length).padStart(2, '0');
+    const brand = brands.get(projects[active].id);
+    counter.textContent = brand ? brand + ' · ' + index : index;
     label.replaceChildren(document.createTextNode(projects[active].title), counter);
     syncPreview();
   }
 
-  function select(index) {
+  function select(index, showControls = false) {
     const delta = wrap(index - active);
     if (!delta) return;
+    controlsExpanded = showControls;
     target += delta;
     activePlayer?.dispose();
     activePlayer = undefined;
@@ -126,21 +151,42 @@
     if (event.target.closest('video, input, .inline-video') || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
     event.preventDefault();
     select(active + (event.key === 'ArrowRight' ? 1 : -1));
-
   });
   stage.addEventListener('pointerdown', event => {
-    dragStart = event.pointerType === 'touch' && !event.target.closest('.inline-video') ? { x: event.clientX, y: event.clientY } : null;
+    if (!event.isPrimary || event.button !== 0 || !event.target.closest('.reel-card') ||
+        event.target.closest('input, .inline-video-controls, .inline-video-sound')) return;
+    dragStart = { id: event.pointerId, x: event.clientX, y: event.clientY, origin: target, horizontal: false };
   });
-  stage.addEventListener('pointercancel', () => { dragStart = null; });
-  stage.addEventListener('pointerup', event => {
-    if (!dragStart) return;
+  stage.addEventListener('pointermove', event => {
+    if (dragStart?.id !== event.pointerId) return;
     const dx = event.clientX - dragStart.x;
     const dy = event.clientY - dragStart.y;
-    dragStart = null;
-    if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.3) {
-      ignoreClickUntil = performance.now() + 450;
-      select(active + (dx < 0 ? 1 : -1));
+    if (!dragStart.horizontal) {
+      if (Math.abs(dx) < 9 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+      dragStart.horizontal = true;
+      stage.setPointerCapture(event.pointerId);
     }
+    if (!reduce.matches) {
+      const span = Math.max(105, stage.clientWidth * .19);
+      target = dragStart.origin + Math.max(-.8, Math.min(.8, -dx / span));
+      if (!frame) frame = requestAnimationFrame(paint);
+    }
+  });
+  function finishDrag(event) {
+    if (dragStart?.id !== event.pointerId) return;
+    const { x, origin, horizontal } = dragStart;
+    dragStart = null;
+    if (!horizontal) return;
+    ignoreClickUntil = performance.now() + 360;
+    target = origin;
+    const dx = event.clientX - x;
+    if (event.type === 'pointerup' && Math.abs(dx) > 36) select(active + (dx < 0 ? 1 : -1));
+    if (!frame) frame = requestAnimationFrame(paint);
+  }
+  window.addEventListener('pointerup', finishDrag);
+  window.addEventListener('pointercancel', finishDrag);
+  stage.addEventListener('lostpointercapture', event => {
+    if (event.target === stage) finishDrag(event);
   });
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;

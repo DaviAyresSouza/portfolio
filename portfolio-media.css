@@ -71,8 +71,8 @@
   color: white;
   font-size: .82rem;
 }
-.reel-card .inline-video { position: absolute; inset: 0; z-index: 2; touch-action: auto; }
-.reel-card .inline-video video { height: 100%; object-fit: contain; opacity: 1; pointer-events: auto; }
+.reel-card .inline-video { position: absolute; inset: 0; z-index: 2; }
+.reel-card .inline-video video { height: 100%; object-fit: contain; opacity: 1; pointer-events: none; }
 @media (max-width: 560px) {
   .motion-reel { --reel-card: clamp(160px, 49vw, 218px); }
   .inline-video-sound { min-height: 44px; }
@@ -178,3 +178,18 @@
   float: none;
   margin: 0;
 }
+
+.reel-select, .reel-player-toggle {
+  touch-action: pan-y pinch-zoom;
+  cursor: inherit;
+}
+.reel-player-toggle {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: transparent;
+}
+.reel-player-toggle:focus-visible { outline-offset: -4px; }
+.reel-stage { cursor: grab; user-select: none; }
+.reel-stage:active { cursor: grabbing; }
+.reel-card .inline-video { touch-action: pan-y; }

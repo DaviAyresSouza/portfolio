@@ -80,7 +80,7 @@ function renderProjects() {
   }
   return card;
  }));
- $('.nav sup').textContent = String(all.length).padStart(2, '0');
+ $('.nav nav sup').textContent = String(all.length).padStart(2, '0');
  browseProjects.refresh();
  window.ScrollTrigger?.refresh();
 }
