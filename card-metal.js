@@ -98,6 +98,82 @@
     };
   }
 
+  function canvasRenderer() {
+    const canvas = document.createElement('canvas');
+    canvas.width = 192;
+    canvas.height = 154;
+    canvas.setAttribute('aria-hidden', 'true');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    const image = ctx.createImageData(canvas.width, canvas.height);
+    const pixels = image.data;
+    const smooth = (start, end, value) => {
+      const ratio = Math.max(0, Math.min(1, (value - start) / (end - start)));
+      return ratio * ratio * (3 - 2 * ratio);
+    };
+    return {
+      canvas,
+      interval: 28,
+      draw(points, strength, phase) {
+        const [a, b, c] = points;
+        const x0 = a.x * 1.25, x1 = b.x * 1.25, x2 = c.x * 1.25;
+        const y0 = 1 - a.y, y1 = 1 - b.y, y2 = 1 - c.y;
+        const radius = Math.hypot(x0 - x1, y0 - y1);
+        const stretch = 1 + Math.min(.6, radius * 2);
+        const axisX = radius ? (x0 - x1) / radius : 1;
+        const axisY = radius ? (y0 - y1) / radius : 0;
+
+        function drop(x, y, weight) {
+          const length = (x * axisX + y * axisY) / stretch;
+          const width = x * axisY - y * axisX;
+          return weight / (length * length + width * width + .014);
+        }
+        function height(x, y) {
+          const px = x + Math.sin(y * 14 + phase) * .017;
+          const py = y + Math.cos(x * 16 - phase) * .017;
+          return drop(px - x0, py - y0, .065) + drop(px - x1, py - y1, .038)
+            + drop(px - x2, py - y2, .019);
+        }
+
+        for (let row = 0; row < canvas.height; row++) {
+          const y = 1 - (row + .5) / canvas.height;
+          for (let column = 0; column < canvas.width; column++) {
+            const x = (column + .5) * 1.25 / canvas.width;
+            const offset = (row * canvas.width + column) * 4;
+            const h = height(x, y);
+            if (h <= .63) {
+              pixels[offset + 3] = 0;
+              continue;
+            }
+            const sx = (height(x + .008, y) - h) * -22.5;
+            const sy = (height(x, y + .008) - h) * -22.5;
+            const light = .5 + .5 * (sx * .76 - sy * .54) / Math.sqrt(sx * sx + sy * sy + 1);
+            const fold = Math.sin(light * 7 - h * .55 + .7);
+            const shine = light + fold * .17;
+            const steel = smooth(.35, .62, shine);
+            const band = smooth(.60, .76, shine);
+            const rim = smooth(.69, .80, h) * (1 - smooth(.90, 1.20, h)) * .88;
+            const tint = smooth(.18, .74, light);
+            const ridge = (light - .68 + fold * .07) * 10;
+            const white = Math.exp(-ridge * ridge) * .9;
+            const blend = (shade, reflected, warm, cool) => {
+              const gray = shade + reflected * steel;
+              const chrome = gray + (250 - gray) * band;
+              const edge = cool + (warm - cool) * tint;
+              const colored = chrome + (edge - chrome) * rim;
+              return colored + (255 - colored) * white;
+            };
+            pixels[offset] = blend(5, 72, 255, 54);
+            pixels[offset + 1] = blend(6, 91, 178, 102);
+            pixels[offset + 2] = blend(14, 121, 84, 245);
+            pixels[offset + 3] = 255 * smooth(.63, .83, h) * strength;
+          }
+        }
+        ctx.putImageData(image, 0, 0);
+      }
+    };
+  }
+
   window.createCardMetal = () => {
     let engine;
     let layer;
@@ -117,6 +193,10 @@
     function draw(now) {
       frame = 0;
       if (!layer || !engine) return;
+      if (last && now - last < (engine.interval || 0)) {
+        request();
+        return;
+      }
       const dt = last ? Math.min(.05, (now - last) / 1000) : 1 / 60;
       last = now;
       const trail = drops[2];
@@ -141,7 +221,7 @@
 
     return {
       move(nextLayer, x, y) {
-        if (engine === undefined) engine = renderer();
+        if (engine === undefined) engine = renderer() || canvasRenderer();
         if (!engine) return false;
         target = { x, y };
         if (layer !== nextLayer) {
