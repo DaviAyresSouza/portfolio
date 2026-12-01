@@ -95,6 +95,14 @@ main > section[data-theme="light"] { position: relative; isolation: isolate; ove
   background-position: var(--grid-x, 0px) var(--grid-y, 0px);
   mask-image: linear-gradient(transparent, #000 18% 78%, transparent);
 }
+.practice .section-atmosphere {
+  background: radial-gradient(#39567c25 .75px, transparent 1px) 0 0 / 19px 19px,
+    linear-gradient(145deg, #f6f8fc, #e7edf7 53%, #f5f6fa);
+}
+.practice .section-atmosphere::after {
+  background: linear-gradient(0deg, #f4f6fa 0%, transparent 28%, transparent 73%, #edf1f7 100%);
+  mask-image: none;
+}
 .section-atmosphere span {
   position: absolute;
   inset: -15%;

@@ -79,7 +79,10 @@
       });
       pass.fromTo(glow, { xPercent: -6, yPercent: -4 }, {
         xPercent: 8, yPercent: 7, ease: 'none'
-      }, 0).to(surface, { '--grid-x': '26px', '--grid-y': '46px', ease: 'none' }, 0);
+      }, 0);
+      if (!section.classList.contains('practice')) {
+        pass.to(surface, { '--grid-x': '26px', '--grid-y': '46px', ease: 'none' }, 0);
+      }
     });
 
     headings.forEach(({ heading, words }) => {
@@ -89,23 +92,26 @@
       });
     });
 
-    select('.about-visual, .reel-header h2, .tunnel-header h2, #project-grid, .accordions, .bow-copy').forEach(element => {
+    select('.about-visual, .reel-header h2, .tunnel-header h2, #project-grid, .bow-copy').forEach(element => {
       gsap.fromTo(element, { y: 20, opacity: .25 }, {
         y: 0, opacity: 1, duration: .75, ease: 'power3.out',
         scrollTrigger: viewport(element, 'top 96%')
       });
     });
 
-    gsap.fromTo('.footer-wordmark', {
-      yPercent: 44, opacity: 0, filter: 'blur(22px)'
+    const wordmark = document.querySelector('.footer-wordmark');
+    const reveal = gsap.fromTo(wordmark, {
+      yPercent: 24, opacity: .25, filter: 'blur(14px)'
     }, {
-      yPercent: 0, opacity: 1, filter: 'blur(0px)', ease: 'power2.out',
-      scrollTrigger: {
-        trigger: '.footer-wordmark-frame',
-        start: 'top 97%',
-        end: 'clamp(top 70%)',
-        scrub: .3
-      }
+      yPercent: 0, opacity: 1, filter: 'blur(0px)',
+      duration: .78, ease: 'power3.out', paused: true, immediateRender: false,
+      clearProps: 'transform,opacity,filter'
     });
+    const visibility = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) reveal.restart();
+      else reveal.pause();
+    });
+    visibility.observe(wordmark.parentElement);
+    return () => visibility.disconnect();
   });
 })();
