@@ -1,6 +1,6 @@
 (() => {
   const reel = document.querySelector('#motion-reel');
-  const ids = ['guirlanda-evento', 'bow-gta', 'flash-anuncio', 'watertech-video-tecnico', 'feijoada-casa-criancas', 'pizza-preparo'];
+  const ids = ['feijoada-casa-criancas', 'guirlanda-evento', 'bow-gta', 'flash-anuncio', 'watertech-video-tecnico', 'pizza-preparo'];
   const catalog = window.PORTFOLIO_SELECTED_PROJECTS || [];
   const brands = new Map(window.PORTFOLIO_BRANDS.flatMap(brand =>
     brand.projects.map(id => [id, brand.name])

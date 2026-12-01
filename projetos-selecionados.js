@@ -579,7 +579,7 @@ window.PORTFOLIO_SELECTED_PROJECTS = [
     "media": [
       {
         "type": "video/mp4",
-        "data": "assets/trabalhos/guirlanda-evento.mp4",
+        "data": "assets/trabalhos/guirlanda-evento.mp4?v=20261201-hd",
         "poster": "assets/trabalhos/guirlanda-evento-poster.webp"
       }
     ]
@@ -607,7 +607,7 @@ window.PORTFOLIO_SELECTED_PROJECTS = [
     "media": [
       {
         "type": "video/mp4",
-        "data": "assets/trabalhos/feijoada-casa-criancas.mp4",
+        "data": "assets/trabalhos/feijoada-casa-criancas.mp4?v=20261201-hd",
         "poster": "assets/trabalhos/feijoada-casa-criancas-poster.webp"
       }
     ]
@@ -621,7 +621,7 @@ window.PORTFOLIO_SELECTED_PROJECTS = [
     "media": [
       {
         "type": "video/mp4",
-        "data": "assets/trabalhos/bow-gta.mp4",
+        "data": "assets/trabalhos/bow-gta.mp4?v=20261201-hd",
         "poster": "assets/trabalhos/bow-gta-poster.webp"
       }
     ]
@@ -635,7 +635,7 @@ window.PORTFOLIO_SELECTED_PROJECTS = [
     "media": [
       {
         "type": "video/mp4",
-        "data": "assets/trabalhos/flash-anuncio.mp4",
+        "data": "assets/trabalhos/flash-anuncio.mp4?v=20261201-hd",
         "poster": "assets/trabalhos/flash-anuncio-poster.webp"
       }
     ]
@@ -649,7 +649,7 @@ window.PORTFOLIO_SELECTED_PROJECTS = [
     "media": [
       {
         "type": "video/mp4",
-        "data": "assets/trabalhos/watertech-video-tecnico.mp4",
+        "data": "assets/trabalhos/watertech-video-tecnico.mp4?v=20261201-hd",
         "poster": "assets/trabalhos/watertech-video-tecnico-poster.webp"
       }
     ]
@@ -764,7 +764,7 @@ window.PORTFOLIO_SELECTED_PROJECTS = [
     "media": [
       {
         "type": "application/pdf",
-        "data": "assets/trabalhos/wenzel-brandbook.pdf?v=20261201-2",
+        "data": "assets/trabalhos/wenzel-brandbook.pdf?v=20261201-3",
         "poster": "assets/trabalhos/wenzel-brandbook-capa.webp?v=20261201-2"
       }
     ]

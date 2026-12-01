@@ -9,6 +9,30 @@
     section.prepend(surface);
     return { section, surface, glow: surface.firstElementChild };
   });
+  const nav = document.querySelector('.nav');
+  nav?.classList.toggle('scrolled', scrollY > 100);
+
+  const follow = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  select('.portrait-bloom').forEach(surface => {
+    const section = surface.closest('section');
+    if (!section) return;
+    const reset = () => {
+      surface.style.removeProperty('--bloom-x');
+      surface.style.removeProperty('--bloom-y');
+    };
+    section.addEventListener('pointermove', event => {
+      if (!follow.matches || event.pointerType === 'touch') return;
+      const bounds = section.getBoundingClientRect();
+      const x = (event.clientX - bounds.left) / bounds.width - .5;
+      const y = (event.clientY - bounds.top) / bounds.height - .5;
+      surface.style.setProperty('--bloom-x', (x * 28).toFixed(1) + 'px');
+      surface.style.setProperty('--bloom-y', (y * 22).toFixed(1) + 'px');
+    }, { passive: true });
+    section.addEventListener('pointerleave', reset);
+    section.addEventListener('pointercancel', reset);
+    follow.addEventListener('change', reset);
+  });
+
   if (!gsap || !ScrollTrigger) return;
 
   function splitWords(element) {
@@ -36,43 +60,12 @@
     return words;
   }
 
-  const headings = select('h2.reveal').map(heading => ({ heading, words: splitWords(heading) }));
+  const headings = select('h2.reveal:not(.contact h2)').map(heading => ({ heading, words: splitWords(heading) }));
   const viewport = (trigger, start = 'top bottom') => ({
     trigger, start, end: 'bottom top', toggleActions: 'restart reset restart reset'
   });
 
   gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-    select('.portrait-bloom').forEach(surface => {
-      const section = surface.closest('section');
-      Array.from(surface.children).forEach((layer, index) => {
-        gsap.to(layer, {
-          xPercent: index === 1 ? 15 : -11,
-          yPercent: index === 1 ? -14 : 12,
-          rotation: index === 1 ? 9 : -8,
-          scale: 1.15,
-          duration: 12 + index * 3,
-          ease: 'sine.inOut',
-          yoyo: true,
-          repeat: -1,
-          scrollTrigger: viewport(section)
-        });
-      });
-    });
-
-    const letters = select('.hero-title .wave-letter');
-    if (letters.length) {
-      const shimmer = gsap.timeline({ repeat: -1, repeatDelay: .75, scrollTrigger: viewport('.hero') });
-      shimmer.to(letters, {
-        yPercent: -4, color: '#fff', webkitTextStrokeColor: '#fff',
-        textShadow: '0 0 .25em #bdd9ffb5',
-        duration: .34, stagger: .065, ease: 'sine.out'
-      }).to(letters, {
-        yPercent: 0, color: (_, letter) => letter.closest('.outline') ? 'transparent' : '#e2e7ed',
-        webkitTextStrokeColor: '#d4d7db', textShadow: '0 0 0 transparent',
-        duration: .62, stagger: .065, ease: 'sine.inOut'
-      }, .34);
-    }
-
     backgrounds.forEach(({section, surface, glow}) => {
       const pass = gsap.timeline({
         scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: .85 }
