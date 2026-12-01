@@ -275,6 +275,31 @@ function animate(){if(!window.gsap||reduce)return;const g=gsap;if(window.ScrollT
 animate();document.fonts?.ready.then(()=>window.ScrollTrigger?.refresh());
 // O símbolo original da Bow é reservado à seção da agência.
 function initBow3D(){if(!window.THREE||!window.BOW_SYMBOL)return;const T=THREE,canvas=$('#bow-canvas'),wrap=canvas.parentElement;let renderer;try{renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true})}catch{canvas.hidden=true;$('.bow-3d>span').textContent='BOW STUDIO · DESIGN & ESTRATÉGIA';return}renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputEncoding=T.sRGBEncoding;const scene=new T.Scene(),camera=new T.PerspectiveCamera(35,1,.1,100);camera.position.z=11;const points=window.BOW_SYMBOL;let xs=[],ys=[];points.forEach(p=>p.forEach(([x,y])=>{xs.push(x);ys.push(y)}));const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),k=5/(x1-x0);const shapes=points.map(p=>{const s=new T.Shape();p.forEach(([x,y],i)=>{const a=(x-(x0+x1)/2)*k,b=-(y-(y0+y1)/2)*k;i?s.lineTo(a,b):s.moveTo(a,b)});return s});const geo=new T.ExtrudeGeometry(shapes,{depth:.45,bevelEnabled:true,bevelThickness:.045,bevelSize:.035,bevelSegments:4,curveSegments:1});geo.translate(0,0,-.225);const material=new T.MeshStandardMaterial({color:0xaeb5bf,metalness:.65,roughness:.22});const mesh=new T.Mesh(geo,material);const tilt=new T.Group(),spin=new T.Group();tilt.rotation.z=Math.PI/4;tilt.add(mesh);spin.add(tilt);spin.rotation.x=.17;scene.add(spin);scene.add(new T.HemisphereLight(0xffffff,0x303040,1.3));const light=new T.DirectionalLight(0xffffff,2);light.position.set(-4,5,7);scene.add(light);const rim=new T.DirectionalLight(0x7b8fbf,1.5);rim.position.set(5,-2,-3);scene.add(rim);function resize(){const w=wrap.clientWidth,h=wrap.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();spin.scale.setScalar(w<h?.75:1)}new ResizeObserver(resize).observe(wrap);resize();let drag=false,last=0,velocity=0,visible=true;canvas.onpointerdown=e=>{drag=true;last=e.clientX;canvas.setPointerCapture(e.pointerId)};canvas.onpointermove=e=>{if(drag){velocity=(e.clientX-last)*.008;spin.rotation.y+=velocity;last=e.clientX}};canvas.onpointerup=canvas.onpointercancel=()=>{drag=false};new IntersectionObserver(([e])=>visible=e.isIntersecting).observe(wrap);let prev=0;function loop(time){requestAnimationFrame(loop);const dt=Math.min((time-prev)/1000,.05);prev=time;if(!visible||document.hidden)return;if(!drag&&!reduce){spin.rotation.y+=dt*.55+velocity;velocity*=.93;spin.position.y=Math.sin(time*.0009)*.07}renderer.render(scene,camera)}requestAnimationFrame(loop);wrap.classList.add('ready')}
+
+const heroCta = $('.hero-cta-shiny');
+if (heroCta && window.gsap) {
+ const effects = window.gsap.matchMedia();
+ effects.add('(prefers-reduced-motion: no-preference)', () => {
+  const rim = heroCta.querySelector('.hero-cta-orbit');
+  const glint = heroCta.querySelector('.hero-cta-glint');
+  const orbit = window.gsap.to(rim, { rotation: 360, duration: 7, repeat: -1, ease: 'none', paused: true });
+  const sweep = window.gsap.timeline({ paused: true })
+   .fromTo(glint, { xPercent: -55 }, { xPercent: 55, duration: .8, ease: 'power1.inOut' }, 0)
+   .fromTo(glint, { autoAlpha: 0 }, { autoAlpha: 1, duration: .16 }, 0)
+   .to(glint, { autoAlpha: 0, duration: .23 }, .57);
+  const reflect = () => sweep.restart();
+  heroCta.addEventListener('pointerenter', reflect);
+  heroCta.addEventListener('focus', reflect);
+  const visibility = new IntersectionObserver(([entry]) => orbit.paused(!entry.isIntersecting));
+  visibility.observe(heroCta);
+  return () => {
+   visibility.disconnect();
+   heroCta.removeEventListener('pointerenter', reflect);
+   heroCta.removeEventListener('focus', reflect);
+  };
+ });
+}
+
 initBow3D();
 
 })();
