@@ -76,7 +76,12 @@
 .hero-photo img {
   filter: none;
   opacity: 1;
-  mask-image: radial-gradient(ellipse 53% 65% at 53% 49%, #000 56%, transparent 100%);
+  --portrait-shape: radial-gradient(ellipse 53% 65% at 53% 49%, #000 56%, transparent 100%);
+  --portrait-bottom-fade: linear-gradient(to bottom, #000 63%, #0009 77%, #0002 86%, transparent 94%);
+  -webkit-mask-image: var(--portrait-shape), var(--portrait-bottom-fade);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--portrait-shape), var(--portrait-bottom-fade);
+  mask-composite: intersect;
 }
 .hero-photo::after, .contact-backdrop::after { display: none; }
 
@@ -238,7 +243,8 @@ main > section[data-theme="light"] { position: relative; isolation: isolate; ove
 .wordmark-footer .manage-link { color: #c2cbd9; }
 @media (max-width: 700px) {
   .hero-photo img {
-    mask-image: radial-gradient(ellipse 58% 62% at 51% 44%, #000 58%, transparent 100%);
+    --portrait-shape: radial-gradient(ellipse 58% 62% at 51% 44%, #000 58%, transparent 100%);
+    --portrait-bottom-fade: linear-gradient(to bottom, #000 60%, #000a 74%, #0003 86%, transparent 98%);
   }
   .hero-bottom { grid-template-columns: 1fr; }
   .contact-backdrop img {
