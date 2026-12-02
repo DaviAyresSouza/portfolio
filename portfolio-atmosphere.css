@@ -217,7 +217,8 @@ main > section[data-theme="light"] { position: relative; isolation: isolate; ove
 }
 .creative-selection .project-card .project-cover { aspect-ratio: 4 / 5; }
 .creative-selection .project-card:nth-child(n + 7) .project-cover { aspect-ratio: 16 / 10; }
-.creative-selection .is-video .project-cover img { object-fit: cover; }
+.creative-selection .is-video .project-cover img,
+.creative-selection .project-cover img[src*="/serra-itaqueri-selecao-capa.webp"] { object-fit: cover; }
 .creative-play {
   position: absolute;
   inset: auto .7rem .7rem auto;
