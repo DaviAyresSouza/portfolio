@@ -703,7 +703,7 @@ window.PORTFOLIO_SELECTED_PROJECTS = [
       {
         "type": "video/mp4",
         "data": "assets/trabalhos/camisa-brasil-escura.mp4",
-        "poster": "assets/trabalhos/camisa-brasil-escura-poster.webp"
+        "poster": "assets/trabalhos/camisa-brasil-escura-capa.webp"
       }
     ]
   },

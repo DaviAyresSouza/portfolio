@@ -177,6 +177,7 @@ main > section[data-theme="light"] { position: relative; isolation: isolate; ove
   letter-spacing: -.012em;
   word-spacing: .15em;
 }
+.footer-letter { display: inline-block; }
 .footer-wordmark::after {
   content: 'DAVI AYRES';
   position: absolute;
@@ -184,7 +185,7 @@ main > section[data-theme="light"] { position: relative; isolation: isolate; ove
   top: 98%;
   transform: scaleY(-1);
   color: #acbbd9;
-  opacity: .27;
+  opacity: var(--footer-reflection, .27);
   pointer-events: none;
   -webkit-mask-image: linear-gradient(transparent 52%, #0009 91%);
   mask-image: linear-gradient(transparent 52%, #0009 91%);

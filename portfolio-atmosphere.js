@@ -107,18 +107,51 @@
     });
 
     const wordmark = document.querySelector('.footer-wordmark');
-    const reveal = gsap.fromTo(wordmark, {
-      yPercent: 24, opacity: .25, filter: 'blur(14px)'
-    }, {
-      yPercent: 0, opacity: 1, filter: 'blur(0px)',
-      duration: 4, ease: 'power2.inOut', paused: true, immediateRender: false,
-      clearProps: 'transform,opacity,filter'
-    });
+    if (!wordmark || !('IntersectionObserver' in window)) return;
+    const original = Array.from(wordmark.childNodes);
+    const characters = [];
+    const visual = document.createDocumentFragment();
+    for (const node of original) {
+      if (node.nodeType !== Node.TEXT_NODE) {
+        visual.append(node);
+        continue;
+      }
+      for (const character of node.textContent) {
+        if (/\s/.test(character)) {
+          visual.append(character);
+        } else {
+          const letter = document.createElement('span');
+          letter.className = 'footer-letter';
+          letter.setAttribute('aria-hidden', 'true');
+          letter.textContent = character;
+          characters.push(letter);
+          visual.append(letter);
+        }
+      }
+    }
+    wordmark.replaceChildren(visual);
+    const reveal = gsap.timeline({ paused: true });
+    reveal.fromTo(characters, { y: '1em', opacity: 0 }, {
+      y: 0, opacity: 1, duration: 1.05, stagger: { amount: 2.75 },
+      ease: 'power3.out', clearProps: 'transform,opacity'
+    }, 0);
+    reveal.fromTo(wordmark.querySelector('.wordmark-registration'), { opacity: 0 }, {
+      opacity: 1, duration: .25, clearProps: 'opacity'
+    }, 3.75);
+    reveal.fromTo(wordmark, { '--footer-reflection': 0 }, {
+      '--footer-reflection': .27, duration: .8, clearProps: '--footer-reflection'
+    }, 3.2);
     const visibility = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) reveal.restart();
-      else reveal.pause();
+      else reveal.pause(0);
     });
     visibility.observe(wordmark.parentElement);
-    return () => visibility.disconnect();
+    return () => {
+      visibility.disconnect();
+      reveal.kill();
+      wordmark.style.removeProperty('--footer-reflection');
+      wordmark.querySelector('.wordmark-registration')?.style.removeProperty('opacity');
+      wordmark.replaceChildren(...original);
+    };
   });
 })();

@@ -62,9 +62,9 @@ const browseProjects = window.createPortfolioBrowser({ currentProjects, projectC
 function renderProjects() {
  const all = currentProjects();
  const featured = [
-  'flash-campanhas', 'ferro', 'watertech-lagoa',
+  'flash-campanhas', 'camisa-brasil-escura', 'watertech-lagoa',
   'biohome-cozinha', 'pizza-preparo', 'limpa-toca-visita',
-  'cred', 'evento-infantil', 'serra'
+  'cred', 'nazakids', 'serra'
  ]
   .map(id => all.find(project => project.id === 'selecionado-' + id))
   .filter(Boolean);

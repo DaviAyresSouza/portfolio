@@ -28,7 +28,7 @@
     ['Design e identidade', ['Identidades']],
     ['Conteúdo para marcas', ['Posts', 'Carrosséis']],
     ['Audiovisual e movimento', ['Vídeos']],
-    ['Experiências digitais', ['Digital']]
+    ['Sites e Landing pages', ['Digital']]
   ];
   const normalize = value => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
   function brandOf(project) {
