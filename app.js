@@ -37,7 +37,7 @@ function mediaCover(p){
 function projectCard(project) {
  const card = document.createElement('article');
  card.className = 'project-card';
- card.innerHTML = `<button type="button" class="project-button" aria-label="Abrir projeto: ${esc(project.title)}"><div class="project-cover">${mediaCover(project)}</div><div class="project-caption"><div><h3>${esc(project.title)}</h3><p>${esc(project.category)}</p></div></div></button>`;
+ card.innerHTML = `<button type="button" class="project-button" aria-label="Abrir projeto: ${esc(project.title)}"><div class="project-cover">${mediaCover(project)}</div><div class="project-caption"><div><h3>${esc(project.title)}</h3><p>${esc(project.captionCategory || project.category)}</p></div></div></button>`;
  const button = card.querySelector('button');
  const cover = card.querySelector('.project-cover');
  const media = cover.querySelector('img, video');
@@ -50,7 +50,10 @@ function projectCard(project) {
   media.addEventListener(media.tagName === 'IMG' ? 'load' : 'loadedmetadata', fit, { once: true });
   fit();
  }
- button.addEventListener('click', () => viewProject(project, button));
+ button.addEventListener('click', () => {
+  if (project.showBrandContents) browseProjects.showBrandContents(project, button);
+  else viewProject(project, button);
+ });
  return card;
 }
 function viewProject(project, trigger) {
@@ -63,14 +66,19 @@ function renderProjects() {
  const all = currentProjects();
  const featured = [
   'flash-campanhas', 'camisa-brasil-escura', 'watertech-lagoa',
-  'biohome-cozinha', 'pizza-preparo', 'limpa-toca-visita',
+  'biohome-cozinha', 'casa-criancas-post', 'wenzel-carrossel',
   'cred', 'nazakids', 'serra'
  ]
   .map(id => all.find(project => project.id === 'selecionado-' + id))
   .filter(Boolean);
  const selection = featured.length ? featured : all.slice(0, 6);
  $('#project-grid').replaceChildren(...selection.map(project => {
-  const card = projectCard(project);
+  const card = projectCard(project.id === 'selecionado-casa-criancas-post' ? {
+   ...project,
+   title: 'Casa das Crianças — posts e carrosséis',
+   captionCategory: 'Posts e carrosséis',
+   showBrandContents: true
+  } : project);
   if (project.category === 'Vídeos') {
    card.classList.add('is-video');
    card.querySelector('.project-cover').insertAdjacentHTML('beforeend',

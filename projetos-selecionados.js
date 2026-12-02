@@ -1,5 +1,148 @@
 window.PORTFOLIO_SELECTED_PROJECTS = [
   {
+    "id": "selecionado-casa-criancas-post",
+    "title": "Casa das Crianças — Dia do Assistente Social",
+    "category": "Posts",
+    "year": 2026,
+    "description": "Post estático em homenagem ao trabalho da assistência social na Casa das Crianças.",
+    "media": [
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/casa-criancas-assistente-social.webp"
+      }
+    ]
+  },
+  {
+    "id": "selecionado-casa-criancas-feijoada",
+    "title": "Casa das Crianças — pontos de venda da Feijoada",
+    "category": "Carrosséis",
+    "year": 2026,
+    "description": "Carrossel de divulgação com os pontos de venda das adesões.",
+    "media": [
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/casa-criancas-feijoada-01.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/casa-criancas-feijoada-02.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/casa-criancas-feijoada-03.webp"
+      }
+    ]
+  },
+  {
+    "id": "selecionado-casa-criancas-judo",
+    "title": "Casa das Crianças — judô e desenvolvimento",
+    "category": "Carrosséis",
+    "year": 2026,
+    "description": "Carrossel sobre o que o judô ensina às crianças dentro e fora do tatame.",
+    "media": [
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/casa-criancas-judo-01.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/casa-criancas-judo-02.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/casa-criancas-judo-03.webp"
+      }
+    ]
+  },
+  {
+    "id": "selecionado-casa-criancas-astronomia",
+    "title": "Casa das Crianças — Dia da Astronomia",
+    "category": "Carrosséis",
+    "year": 2026,
+    "description": "Carrossel sobre a atividade de astronomia e as descobertas em sala.",
+    "media": [
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/casa-criancas-astronomia-01.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/casa-criancas-astronomia-02.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/casa-criancas-astronomia-03.webp"
+      }
+    ]
+  },
+  {
+    "id": "selecionado-wenzel-carrossel",
+    "title": "Wenzel Marmoraria — eficiência na sua obra",
+    "category": "Carrosséis",
+    "year": 2026,
+    "description": "Carrossel com aplicações da marmoraria em bancadas e outros acabamentos.",
+    "media": [
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/wenzel-carrossel-01.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/wenzel-carrossel-02.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/wenzel-carrossel-03.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/wenzel-carrossel-04.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/wenzel-carrossel-05.webp"
+      }
+    ]
+  },
+  {
+    "id": "selecionado-paraquedas-zforce",
+    "title": "Paraquedas Náutica — ZFORCE Z10 de 4 lugares",
+    "category": "Carrosséis",
+    "year": 2026,
+    "description": "Carrossel de produto com os destaques do ZFORCE Z10 de quatro lugares.",
+    "media": [
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/paraquedas-zforce-01.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/paraquedas-zforce-02.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/paraquedas-zforce-03.webp"
+      }
+    ]
+  },
+  {
+    "id": "selecionado-ronan-cardapio",
+    "title": "Ronan Bueno — cardápio de doces gourmet",
+    "category": "Identidades",
+    "year": 2026,
+    "description": "Cardápio frente e verso com as coleções de doces e informações para encomenda.",
+    "media": [
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/ronan-cardapio-frente.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/ronan-cardapio-verso.webp"
+      }
+    ]
+  },
+  {
     "id": "selecionado-flash-campanhas",
     "title": "Flash Pizzaria — campanhas para feed e tráfego pago",
     "category": "Posts",
@@ -797,7 +940,7 @@ window.PORTFOLIO_SELECTED_PROJECTS = [
   {
     "id": "selecionado-wenzel-brandbook",
     "title": "Wenzel Marmoraria — brandbook",
-    "category": "Identidades",
+    "category": "Apresentações",
     "year": 2026,
     "description": "Manual de marca da Wenzel Marmoraria com 28 páginas sobre o sistema visual e suas aplicações.",
     "media": [

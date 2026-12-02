@@ -13,10 +13,10 @@
     ['Serra do Itaqueri', 'serra-do-itaqueri', ['serra']],
     ['Monteiro Barbearia', 'monteiro-barbearia', ['monteiro']],
     ['Naza Kids', 'naza-kids', ['nazakids', 'evento-infantil']],
-    ['Casa das Crianças', 'casa-das-criancas', ['feijoada-casa-criancas']],
+    ['Casa das Crianças', 'casa-das-criancas', ['feijoada-casa-criancas', 'casa-criancas-post', 'casa-criancas-feijoada', 'casa-criancas-judo', 'casa-criancas-astronomia']],
     ['Casa&Vida', 'casa-e-vida', ['guirlanda-evento', 'brava-inox', 'tramontina-pressao', 'betanin-mop', 'oster-fritadeira', 'mimo-frigideiras', 'leonora-pratos']],
     ['Delomantos', 'delomantos', ['camisa-brasil-escura', 'camisa-brasil-amarela']],
-    ['Wenzel Marmoraria', 'wenzel-marmoraria', ['wenzel-identidade', 'wenzel-brandbook']]
+    ['Wenzel Marmoraria', 'wenzel-marmoraria', ['wenzel-identidade', 'wenzel-brandbook', 'wenzel-carrossel']]
   ].map(([name, cover, ids]) => ({
     name, cover, projects: ids.map(id => 'selecionado-' + id)
   }));
@@ -24,10 +24,12 @@
   const known = new Map(brands.flatMap(brand => brand.projects.map(id => [id, brand.name])));
   const casaVidaBrands = new Set(['tramontina', 'bettanin', 'betanin', 'oster', 'mimo', 'leonora', 'casa e vida', 'casa & vida', 'casa&vida']);
   const unmatched = 'Marca a confirmar';
+  const catalogNames = [...brands.map(brand => brand.name), 'Paraquedas Náutica', 'Ronan Bueno'];
   const services = [
     ['Design e identidade', ['Identidades']],
     ['Conteúdo para marcas', ['Posts', 'Carrosséis']],
     ['Audiovisual e movimento', ['Vídeos']],
+    ['Apresentações', ['Apresentações']],
     ['Sites e Landing pages', ['Digital']]
   ];
   const normalize = value => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
@@ -35,7 +37,7 @@
     if (known.has(project.id)) return known.get(project.id);
     const title = normalize(project.title).split(/\s[—–-]\s/)[0].trim();
     if (casaVidaBrands.has(title)) return 'Casa&Vida';
-    return brands.find(brand => normalize(brand.name) === title)?.name || unmatched;
+    return catalogNames.find(name => normalize(name) === title) || unmatched;
   }
 
   window.PORTFOLIO_BRANDS = brands;
@@ -166,6 +168,9 @@
 
     return {
       refresh() { if (dialog.open && views.length && !views.at(-1).project) render(false); },
+      showBrandContents(project, opener) {
+        open({ brand: brandOf(project), categories: ['Posts', 'Carrosséis'] }, opener);
+      },
       showProject(project, opener) {
         if (!project.media?.length) return false;
         if (dialog.open) {
