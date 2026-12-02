@@ -16,9 +16,24 @@
   select('.portrait-bloom').forEach(surface => {
     const section = surface.closest('section');
     if (!section) return;
+    const fog = section.classList.contains('hero');
+    if (fog) {
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(([entry]) => {
+          surface.classList.toggle('is-fog-visible', entry.isIntersecting);
+        });
+        observer.observe(section);
+      } else {
+        surface.classList.add('is-fog-visible');
+      }
+    }
     const reset = () => {
       surface.style.removeProperty('--bloom-x');
       surface.style.removeProperty('--bloom-y');
+      if (fog) {
+        surface.style.removeProperty('--fog-pointer-x');
+        surface.style.removeProperty('--fog-pointer-y');
+      }
     };
     section.addEventListener('pointermove', event => {
       if (!follow.matches || event.pointerType === 'touch') return;
@@ -27,6 +42,10 @@
       const y = (event.clientY - bounds.top) / bounds.height - .5;
       surface.style.setProperty('--bloom-x', (x * 28).toFixed(1) + 'px');
       surface.style.setProperty('--bloom-y', (y * 22).toFixed(1) + 'px');
+      if (fog) {
+        surface.style.setProperty('--fog-pointer-x', x.toFixed(3));
+        surface.style.setProperty('--fog-pointer-y', y.toFixed(3));
+      }
     }, { passive: true });
     section.addEventListener('pointerleave', reset);
     section.addEventListener('pointercancel', reset);

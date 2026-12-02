@@ -22,6 +22,45 @@
   .portrait-bloom::before { transition: none; transform: none; }
 }
 
+.hero .portrait-bloom span:nth-child(-n + 2) {
+  position: absolute;
+  inset: auto -16% -17%;
+  height: 66%;
+  opacity: .46;
+  transform: translate3d(calc(var(--fog-pointer-x, 0) * 13%), calc(var(--fog-pointer-y, 0) * 22%), 0)
+    skewX(calc(var(--fog-pointer-x, 0) * 22deg))
+    scale(calc(1 + var(--fog-pointer-x, 0) * .24), calc(1 + var(--fog-pointer-y, 0) * .35));
+  transition: transform .65s cubic-bezier(.21,.72,.28,1);
+}
+.hero .portrait-bloom span:nth-child(2) {
+  inset: auto -12% 4%;
+  height: 68%;
+  opacity: .31;
+  transform: translate3d(calc(var(--fog-pointer-x, 0) * 8%), calc(var(--fog-pointer-y, 0) * 12%), 0)
+    skewX(calc(var(--fog-pointer-y, 0) * -18deg))
+    scale(calc(1 - var(--fog-pointer-x, 0) * .18), calc(1 - var(--fog-pointer-y, 0) * .24));
+}
+.hero .portrait-bloom span:nth-child(-n + 2)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('assets/reel-fog.webp') center / 100% 100% no-repeat;
+  animation: fog-drift-back 21s ease-in-out infinite alternate;
+}
+.hero .portrait-bloom span:nth-child(2)::before {
+  animation: fog-drift-front 16s ease-in-out infinite alternate;
+  animation-delay: -6s;
+}
+.hero .portrait-bloom:not(.is-fog-visible) span::before { animation-play-state: paused; }
+@media (max-width: 700px) {
+  .hero .portrait-bloom span:nth-child(-n + 2) { inset-inline: -48%; }
+  .hero .portrait-bloom span:nth-child(2) { opacity: .27; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero .portrait-bloom span:nth-child(-n + 2) { transform: none; transition: none; }
+  .hero .portrait-bloom span:nth-child(-n + 2)::before { animation: none; }
+}
+
 .nav.scrolled {
   mix-blend-mode: normal;
   background: rgb(19 25 36 / 66%);
