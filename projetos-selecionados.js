@@ -330,6 +330,7 @@ window.PORTFOLIO_SELECTED_PROJECTS = [
   },
   {
     "id": "selecionado-cred",
+    "selectionCover": "assets/trabalhos/credbrasil-selecao-capa.webp",
     "title": "CredBrasil Fiança — identidade visual",
     "category": "Identidades",
     "year": 2026,
@@ -483,6 +484,7 @@ window.PORTFOLIO_SELECTED_PROJECTS = [
   },
   {
     "id": "selecionado-serra",
+    "selectionCover": "assets/trabalhos/serra-itaqueri-selecao-capa.webp",
     "title": "Descubra a Serra do Itaqueri",
     "category": "Identidades",
     "year": 2026,
@@ -542,6 +544,27 @@ window.PORTFOLIO_SELECTED_PROJECTS = [
         "type": "video/mp4",
         "data": "assets/trabalhos/ferro-fundido.mp4",
         "poster": "assets/trabalhos/ferro-fundido-poster.webp"
+      }
+    ]
+  },
+  {
+    "id": "selecionado-rainha-tradicao",
+    "title": "Rainha Restaurante — aqui a tradição é comer bem",
+    "category": "Carrosséis",
+    "year": 2026,
+    "description": "Carrossel sobre a tradição do Rainha Restaurante, com destaque para o buffet, o churrasco e o atendimento diário.",
+    "media": [
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/rainha-tradicao-01.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/rainha-tradicao-02.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/rainha-tradicao-03.webp"
       }
     ]
   },

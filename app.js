@@ -28,6 +28,7 @@ function currentProjects(){
  return projects.length?projects:demoProjects;
 }
 function mediaCover(p){
+ if(p.cover)return `<img src="${esc(p.cover)}" alt="${esc(p.title)}" loading="lazy">`;
  if(!p.media)return artMarkup(p.art);
  const m=p.media[0];if(!m||!m.data)return '<div class="media-placeholder">Prévia indisponível</div>';
  if(m.poster)return `<img src="${esc(m.poster)}" alt="${esc(p.title)}" loading="lazy">`;
@@ -78,7 +79,7 @@ function renderProjects() {
    title: 'Casa das Crianças — posts e carrosséis',
    captionCategory: 'Posts e carrosséis',
    showBrandContents: true
-  } : project);
+  } : { ...project, cover: project.selectionCover });
   if (project.category === 'Vídeos') {
    card.classList.add('is-video');
    card.querySelector('.project-cover').insertAdjacentHTML('beforeend',

@@ -8,7 +8,7 @@
     ['CredBrasil Fiança', 'credbrasil-fianca', ['cred']],
     ['BioHome', 'biohome', ['biohome-cozinha', 'biohome-pia']],
     ['Limpa Tóca', 'limpa-toca', ['limpa-toca-visita', 'limpa-toca-odores']],
-    ['Rainha Restaurante', 'rainha-restaurante', ['rainha', 'rainha-almoco']],
+    ['Rainha Restaurante', 'rainha-restaurante', ['rainha', 'rainha-almoco', 'rainha-tradicao']],
     ['Consertos da Vovó', 'consertos-da-vovo', ['vovo']],
     ['Serra do Itaqueri', 'serra-do-itaqueri', ['serra']],
     ['Monteiro Barbearia', 'monteiro-barbearia', ['monteiro']],
