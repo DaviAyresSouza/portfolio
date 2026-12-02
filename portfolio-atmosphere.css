@@ -129,6 +129,13 @@ main > section[data-theme="light"] { position: relative; isolation: isolate; ove
   background: radial-gradient(ellipse at 15% 60%,#adbee869,transparent 46%),
     radial-gradient(ellipse at 68% 22%,#bcc5ed6b,transparent 40%);
 }
+.hero-title h1 { letter-spacing: -.013em; }
+
+.nav .wordmark, .loader > .intro-name, .footer-baseline > span {
+  letter-spacing: .015em;
+  word-spacing: .09em;
+}
+
 .wordmark-registration {
   display: inline-block;
   vertical-align: top;
@@ -165,9 +172,10 @@ main > section[data-theme="light"] { position: relative; isolation: isolate; ove
   position: relative;
   display: inline-block;
   color: #f2f5fc;
-  font: 500 clamp(2.25rem, 16vw, 24rem)/.9 Clash, Arial, sans-serif;
+  font: 500 clamp(2.15rem, 14.6vw, 24rem)/.9 Clash, Arial, sans-serif;
   white-space: nowrap;
-  letter-spacing: -.075em;
+  letter-spacing: -.012em;
+  word-spacing: .15em;
 }
 .footer-wordmark::after {
   content: 'DAVI AYRES';
@@ -199,7 +207,7 @@ main > section[data-theme="light"] { position: relative; isolation: isolate; ove
   }
   .contact::after { background: linear-gradient(to top, #0d1015d4, transparent 65%); }
   .hero::after { background: linear-gradient(0deg, #0d1015 1%, transparent 37%); }
-  .footer-wordmark { font-size: 15vw; }
+  .footer-wordmark { font-size: 14.35vw; }
 }
 
 .creative-selection .project-grid {

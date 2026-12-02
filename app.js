@@ -62,7 +62,7 @@ const browseProjects = window.createPortfolioBrowser({ currentProjects, projectC
 function renderProjects() {
  const all = currentProjects();
  const featured = [
-  'al-forno', 'ferro', 'watertech-lagoa',
+  'flash-campanhas', 'ferro', 'watertech-lagoa',
   'biohome-cozinha', 'pizza-preparo', 'limpa-toca-visita',
   'cred', 'evento-infantil', 'serra'
  ]

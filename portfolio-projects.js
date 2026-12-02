@@ -2,7 +2,7 @@
   const brands = [
     ['WaterTech', 'watertech', ['watertech-video-tecnico', 'watertech-institucional', 'watertech-checklist', 'watertech-lagoa']],
     ['Bow Studio', 'bow-studio', ['bow-gta']],
-    ['Flash Pizzaria', 'flash-pizzaria', ['flash-anuncio', 'pizza-preparo']],
+    ['Flash Pizzaria', 'flash-pizzaria', ['flash-anuncio', 'pizza-preparo', 'flash-campanhas', 'flash-pizzas-35']],
     ['Mil Itens', 'mil-itens', ['mil-itens-utilidades', 'mil-itens-brinquedos', 'mil-itens-tour', 'ferro']],
     ['Al Forno', 'al-forno', ['al-forno-pizza', 'al-forno']],
     ['CredBrasil Fiança', 'credbrasil-fianca', ['cred']],

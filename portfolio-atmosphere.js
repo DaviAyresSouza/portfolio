@@ -111,7 +111,7 @@
       yPercent: 24, opacity: .25, filter: 'blur(14px)'
     }, {
       yPercent: 0, opacity: 1, filter: 'blur(0px)',
-      duration: .78, ease: 'power3.out', paused: true, immediateRender: false,
+      duration: 4, ease: 'power2.inOut', paused: true, immediateRender: false,
       clearProps: 'transform,opacity,filter'
     });
     const visibility = new IntersectionObserver(([entry]) => {

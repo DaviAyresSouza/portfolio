@@ -1,5 +1,44 @@
 window.PORTFOLIO_SELECTED_PROJECTS = [
   {
+    "id": "selecionado-flash-campanhas",
+    "title": "Flash Pizzaria — campanhas para feed e tráfego pago",
+    "category": "Posts",
+    "year": 2026,
+    "description": "Peças para feed e anúncios da Flash Pizzaria, com a campanha dos 26 sabores, a oferta de brinde e a pizza de costela.",
+    "media": [
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/flash-26-sabores-feed.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/flash-26-sabores-oferta.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/flash-pizzas-brinde.webp"
+      },
+      {
+        "type": "image/webp",
+        "data": "assets/trabalhos/flash-pizza-de-costela.webp"
+      }
+    ]
+  },
+  {
+    "id": "selecionado-flash-pizzas-35",
+    "title": "Flash Pizzaria — vídeo da campanha de R$ 35",
+    "category": "Vídeos",
+    "year": 2026,
+    "description": "Vídeo vertical criado para divulgar a campanha promocional da Flash Pizzaria nas redes sociais.",
+    "media": [
+      {
+        "type": "video/mp4",
+        "data": "assets/trabalhos/flash-pizzas-35.mp4",
+        "poster": "assets/trabalhos/flash-pizzas-35-poster.webp"
+      }
+    ]
+  },
+  {
     "id": "selecionado-vovo",
     "title": "Consertos da Vovó",
     "category": "Identidades",
