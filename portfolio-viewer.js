@@ -102,22 +102,29 @@
     }
 
     function slideshow(pages, prepare) {
-      if (disposed) return;
-      const track = document.createElement('div');
-      track.className = 'viewer-track';
-      track.tabIndex = 0;
-      track.setAttribute('aria-label', 'Páginas de ' + project.title + '. Arraste ou use as setas do teclado.');
-      track.append(...pages);
+      if (disposed || !pages.length) return;
       const frame = document.createElement('div');
       frame.className = 'viewer-frame';
-      frame.append(track);
+      const viewport = document.createElement('div');
+      viewport.className = 'viewer-viewport';
+      viewport.tabIndex = 0;
+      viewport.setAttribute('aria-label', 'Páginas de ' + project.title + '. Arraste ou use as setas do teclado.');
+      const track = document.createElement('div');
+      track.className = 'viewer-track';
+      track.append(...pages);
+      viewport.append(track);
+      frame.append(viewport);
       const indicator = document.createElement('p');
       indicator.className = 'viewer-page';
+      indicator.hidden = pages.length === 1;
       viewer.replaceChildren(frame, indicator);
-      let shown = -1;
-      let settled = 0;
-      let settleTimer;
-      let reveal;
+
+      let index = 0;
+      let drag;
+      let deadline = 0;
+      let automatic = true;
+      const last = pages.length - 1;
+      frame.classList.toggle('has-pages', last > 0);
       const arrows = [-1, 1].map(direction => {
         const button = document.createElement('button');
         const icon = direction < 0 ? 'prev' : 'next';
@@ -125,86 +132,89 @@
         button.className = 'viewer-arrow viewer-arrow-' + icon;
         button.setAttribute('aria-label', direction < 0 ? 'Página anterior' : 'Próxima página');
         button.innerHTML = '<svg class="ui-icon" aria-hidden="true"><use href="assets/ui-icons.svg#' + icon + '"></use></svg>';
-        button.hidden = pages.length < 2;
+        button.hidden = last === 0;
         button.addEventListener('click', () => navigate(direction));
         frame.append(button);
         return button;
       });
-      let deadline = 0;
-      let drag;
-      let automatic = true;
 
-      function pageIndex() {
-        return Math.max(0, Math.min(pages.length - 1, Math.round(track.scrollLeft / Math.max(1, track.clientWidth))));
+      function fit() {
+        const image = pages[index].firstElementChild;
+        const width = image?.naturalWidth || image?.width;
+        const height = image?.naturalHeight || image?.height;
+        if (width && height) viewport.style.setProperty('--viewer-ratio', width / height);
       }
 
       function display() {
-        const index = pageIndex();
-        if (index === shown) return;
-        shown = index;
         arrows[0].disabled = index === 0;
-        arrows[1].disabled = index === pages.length - 1;
-        indicator.hidden = pages.length === 1;
+        arrows[1].disabled = index === last;
         indicator.textContent = (index + 1) + ' / ' + pages.length;
-        prepare?.(index);
-        if (index + 1 < pages.length) prepare?.(index + 1);
+        pages.forEach((page, number) => page.setAttribute('aria-hidden', String(number !== index)));
+        fit();
+        prepare?.(index, fit);
+        if (index < last) prepare?.(index + 1, fit);
       }
 
-      function settle() {
-        if (drag) return;
-        const index = pageIndex();
+      function go(destination) {
+        const next = Math.max(0, Math.min(last, destination));
+        track.style.setProperty('--viewer-drag', '0px');
+        if (index === next) return;
+        track.classList.toggle('is-jump', Math.abs(index - next) > 1);
+        track.style.setProperty('--viewer-offset', (-100 * next) + '%');
+        index = next;
         display();
-        const direction = Math.sign(index - settled);
-        settled = index;
-        if (!direction || motion.matches || !pages[index].animate) return;
-        reveal?.cancel();
-        reveal = pages[index].animate([
-          { filter: 'blur(9px)', opacity: .45, transform: 'translateX(' + direction * 14 + 'px)' },
-          { filter: 'blur(0)', opacity: 1, transform: 'translateX(0)' }
-        ], { duration: 330, easing: 'cubic-bezier(.2,.7,.2,1)' });
-      }
-
-      function go(index) {
-        const destination = Math.max(0, Math.min(pages.length - 1, index));
-        track.scrollTo({ left: destination * track.clientWidth, behavior: 'instant' });
-        settle();
       }
 
       function navigate(direction) {
         deadline = performance.now() + 6500;
-        go(pageIndex() + direction);
+        go(index + direction);
       }
 
-      track.addEventListener('scroll', () => {
-        display();
-        clearTimeout(settleTimer);
-        settleTimer = setTimeout(settle, 110);
-      }, { passive: true });
-      track.addEventListener('scrollend', settle);
-      track.addEventListener('pointerdown', event => {
+      viewport.addEventListener('load', fit, true);
+      viewport.addEventListener('pointerdown', event => {
+        if (!event.isPrimary || event.button !== 0 || last === 0) return;
         deadline = performance.now() + 6500;
-        if (event.pointerType !== 'mouse' || event.button !== 0 || pages.length < 2) return;
-        drag = { x: event.clientX, page: pageIndex(), left: track.scrollLeft };
-        track.setPointerCapture(event.pointerId);
-        track.classList.add('is-dragging');
+        drag = { id: event.pointerId, x: event.clientX, y: event.clientY, width: viewport.clientWidth, active: false };
       });
-      track.addEventListener('pointermove', event => {
-        if (!drag) return;
-        track.scrollLeft = drag.left - event.clientX + drag.x;
+      viewport.addEventListener('pointermove', event => {
+        if (drag?.id !== event.pointerId) return;
+        const x = event.clientX - drag.x;
+        const y = event.clientY - drag.y;
+        if (!drag.active) {
+          if (Math.max(Math.abs(x), Math.abs(y)) < 8) return;
+          if (Math.abs(y) >= Math.abs(x)) {
+            drag = undefined;
+            return;
+          }
+          drag.active = true;
+          viewport.setPointerCapture(event.pointerId);
+          viewport.classList.add('is-dragging');
+          track.classList.remove('is-jump');
+        }
+        const edge = (x > 0 && index === 0) || (x < 0 && index === last);
+        const displacement = Math.max(-drag.width, Math.min(drag.width, edge ? x * .24 : x));
+        track.style.setProperty('--viewer-drag', displacement + 'px');
       });
+
       function endDrag(event) {
-        if (!drag) return;
-        const shift = event.type === 'pointerup' ? drag.x - event.clientX : 0;
-        const index = drag.page + (Math.abs(shift) > 32 ? Math.sign(shift) : 0);
+        if (drag?.id !== event.pointerId) return;
+        const gesture = drag;
         drag = undefined;
-        track.classList.remove('is-dragging');
-        go(index);
+        viewport.classList.remove('is-dragging');
+        if (!gesture.active) return;
+        const x = event.clientX - gesture.x;
+        const limit = Math.min(64, gesture.width * .16);
+        const move = event.type === 'pointerup' && Math.abs(x) > limit;
+        deadline = performance.now() + 6500;
+        go(index - (move ? Math.sign(x) : 0));
       }
-      track.addEventListener('pointerup', endDrag);
-      track.addEventListener('pointercancel', endDrag);
-      track.addEventListener('lostpointercapture', endDrag);
-      track.addEventListener('touchmove', () => { deadline = performance.now() + 6500; }, { passive: true });
-      track.addEventListener('keydown', event => {
+      viewport.addEventListener('pointerup', endDrag);
+      viewport.addEventListener('pointercancel', endDrag);
+      viewport.addEventListener('lostpointercapture', endDrag);
+      viewport.addEventListener('pointerleave', () => {
+        if (drag && !drag.active) drag = undefined;
+      });
+      viewport.addEventListener('keydown', event => {
         if (event.key === ' ') {
           event.preventDefault();
           automatic = !automatic;
@@ -214,15 +224,11 @@
         navigate(event.key === 'ArrowRight' ? 1 : -1);
       });
       const timer = setInterval(() => {
-        if (automatic && pages.length > 1 && !motion.matches && !drag && !document.hidden && performance.now() > deadline) {
-          go((pageIndex() + 1) % pages.length);
+        if (automatic && last > 0 && !motion.matches && !drag && !document.hidden && performance.now() > deadline) {
+          go((index + 1) % pages.length);
         }
       }, 5000);
-      dispose = () => {
-        clearInterval(timer);
-        clearTimeout(settleTimer);
-        reveal?.cancel();
-      };
+      dispose = () => clearInterval(timer);
       display();
     }
 
@@ -242,7 +248,7 @@
           slide.setAttribute('aria-label', 'Página ' + (index + 1));
           return slide;
         });
-        slideshow(pages, async index => {
+        slideshow(pages, async (index, fit) => {
           const slide = pages[index];
           if (slide.dataset.rendering) return;
           slide.dataset.rendering = 'true';
@@ -255,7 +261,10 @@
             canvas.width = viewport.width;
             canvas.height = viewport.height;
             await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-            if (!disposed) slide.replaceChildren(canvas);
+            if (!disposed) {
+              slide.replaceChildren(canvas);
+              fit();
+            }
           } catch {
             if (!disposed) slide.textContent = 'Página indisponível.';
           }
@@ -292,7 +301,7 @@
         slide.append(image);
         return slide;
       });
-      slideshow(pages);
+      slideshow(pages, index => { pages[index].firstElementChild.loading = 'eager'; });
     } else {
       viewer.textContent = 'Este projeto está sem mídia disponível.';
     }
